@@ -1824,3 +1824,18 @@ are still owed, ooRexx calls them from the FINALLY clause as it starts, in an
 internal routine and in such a text too, so an EXIT in one raises error 98.953
 and an error one raises ends the clause before its first instruction
 ([rule](r:instr.finally.deviation.200)). Ruled by the owner on 2026-12-04.
+## 202. The clause a close error names after the code ran off its end
+
+Where a stream replacement's close error that the owner does not trap is
+reported after the code ran off its end, interrexx names the last clause that
+ran, with no indent. ooRexx can name a clause that did not run: the `END` of a
+`SELECT` that is the instruction of a `THEN`, `ELSE` or `WHEN` and whose
+`WHEN` ran, or whose `WHEN` instruction is an `IF` whose `THEN` did not run;
+the `END` of a `DO` that is such an instruction and whose body never ran; the
+last clause of a skipped `ELSE` under an `IF` that is such an instruction; or
+the program's first directive. Where a loop whose body ran ended on its test
+under `IF`, it shows that loop's `END`, or a line it names after the loop, a
+level deeper, until a later loop runs. This comes from the indent counter of
+Deviation 0, which there leaves lines a level short
+([rule](r:env.security.stream.deviation.202)). Ruled by the owner on
+2026-12-05.
