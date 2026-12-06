@@ -437,14 +437,12 @@ impl Interp {
         // The report of an untrapped HALT or NOMETHOD that a RAISE below
         // this level raised passes the CATCH clauses of the INTERPRET text it
         // leaves; those of the level's own code take it
-        // (`r[instr.catch.covers]`), unless it left a line typed at a pause
-        // of that code (`r[env.debugging.input.raise]`).
+        // (`r[instr.catch.covers]`).
         let offered = match &failure {
             Failure::Raised(raised) => {
-                let marks = raised.delivery.marks;
-                let passes = marks.uncaught_report()
+                let passes = raised.delivery.marks.uncaught_report()
                     && raised.delivery.search == Search::Top
-                    && (self.fragments_within(0) > 0 || marks.pause_line_report());
+                    && self.fragments_within(0) > 0;
                 !passes && self.offered_here(raised)
             }
             Failure::Exited(_) => false,
@@ -667,6 +665,28 @@ impl Interp {
             .fragments
             .last()
             .is_some_and(|level| level.pause && level.owner == activation.id)
+    }
+
+    /// Whether `raised`, raised at the clause where `activation` is stopped,
+    /// leaves a block of it through a FINALLY clause with no CATCH clause of
+    /// its open blocks taking it (`r[env.debugging.input.raise]`).
+    pub(crate) fn pause_error_meets_finally(
+        &self,
+        activation: &Activation,
+        raised: &Raised,
+    ) -> bool {
+        let code = RaisedCode::of(raised);
+        if self.guards_take(activation, raised.condition.as_bytes(), code) {
+            return false;
+        }
+        self.activity.frames.iter().any(|frame| match &frame.kind {
+            FrameKind::Guard(guard) => {
+                guard.activation == activation.id
+                    && guard.info.finally.is_some()
+                    && !matches!(guard.state, GuardState::Finally(_))
+            }
+            _ => false,
+        })
     }
 
     /// The running activation's code variable `name`, as text.
