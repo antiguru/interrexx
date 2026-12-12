@@ -363,7 +363,9 @@ impl Interp {
     }
 
     /// Ends the running activity's wait: its line, or `None` for a failure or, where `halted`,
-    /// a wait the halt ended. A line that arrived as the halt did goes back to the queue's head.
+    /// a wait the halt ended. A line that arrived as the halt did goes back to the queue's head;
+    /// when the service refuses to take it back, it is the answer instead, as the queue is in the
+    /// service and the line has nowhere else to go.
     pub(crate) fn end_queue_wait(&mut self, halted: bool) -> Option<Vec<u8>> {
         let wait = self.activity.queue_wait.take()?;
         let Some(remote) = wait.remote else {
@@ -404,8 +406,10 @@ impl Interp {
         if self.queue.sharing == Sharing::Local {
             match rxapi_client::client() {
                 Ok(client) => {
-                    // A line the service refuses raises 48.1, and the queue stays here with
-                    // that line and the ones after it.
+                    // A line the service refuses raises 48.1, and that line and the ones after
+                    // it stay here. The lines before it have already moved to the service, but
+                    // sharing stays local, so this process does not see them until a later
+                    // share succeeds.
                     move_lines(&mut self.queue.lines, |line| {
                         add_to_session(client, None, line, FIFO)
                     })
