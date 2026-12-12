@@ -123942,15 +123942,20 @@ say SockClose(conn) SockClose(cli) SockClose(srv)
 found it and <code>0</code> where it did not. <code>SockGetHostByAddr(address, host [, family])</code>
 looks it up by its address, with the family as the number <code>2</code> where it is given.
 They set the stem <code>host</code>: its field <code>name</code> to the official name of the host,
-<code>addr</code> to its address in dotted form, <code>addrtype</code> to <code>AF_INET</code>, and <code>alias.0</code> to the number of
-its other names, followed by the names in <code>alias.1</code> and on. A host that is given by
-an address in dotted form is its own name. <code>SockGetHostName()</code> answers the name
+<code>addr.0</code> to the number of its addresses, followed by the addresses in dotted
+form in <code>addr.1</code> and on, <code>addr</code> to the address in <code>addr.1</code>, <code>addrtype</code> to
+<code>AF_INET</code>, and <code>alias.0</code> to the number of other names of the host that the
+lookup reports, followed by the names in <code>alias.1</code> and on. The order of the
+addresses, and which other names a lookup reports, are unspecified: a lookup
+may report no other names. A host that is given by an address in dotted form is
+its own name and has no other names. <code>SockGetHostName()</code> answers the name
 of this host. <code>SockGetHostId()</code> answers the first IPv4 address outside the
 loopback range in interface-list order, leaving the last IPv4 address out
 of the search. If the list is available and no address qualifies, it raises
 <code>SYNTAX 40.1</code>. If the system cannot read the interface list, it answers
 <code>0.0.0.0</code>.</p>
 <pre><code class="language-rexx">say SockGetHostByName('127.0.0.1', 'h.') h.name h.addr h.addrtype h.alias.0
+say SockGetHostByName('localhost', 'h.') (h.addr.0 &gt;= 1) (h.addr == h.addr.1)
 say SockGetHostByAddr('127.0.0.1', 'k.') k.addr k.addrtype
 say SockGetHostByAddr('127.0.0.1', 'k.', 2)
 say SockGetHostByAddr('x', 'k.')
@@ -123958,6 +123963,7 @@ say (length(SockGetHostName()) &gt; 0)
 ::requires 'rxsock' library
 </code></pre>
 <pre><code class="language-output">1 127.0.0.1 127.0.0.1 AF_INET 0
+1 1 1
 1 127.0.0.1 AF_INET
 1
 0
@@ -124377,15 +124383,16 @@ inaddr_any 0
 <p><code>.HostInfo~new(host)</code> looks a host up by its dotted decimal address, as
 <a href="rxsock/sockets.html#r-rxsock.sockets.host">SockGetHostByAddr</a> does, or by its name, as
 <code>SockGetHostByName</code> does. For a host that is found, <code>name</code> answers the name the
-lookup gives, <code>address</code> its first address, <code>addr</code> an Array of all its addresses,
-and <code>alias</code> an Array of its other names. For a host that is not found, <code>name</code>
-answers <code>host</code> as it was given, <code>address</code> the null string, and <code>addr</code> and
-<code>alias</code> empty Arrays. A <code>host</code> that is the null string or is left out raises
-<code>SYNTAX 93.901</code>. <code>makeStem</code> answers a new stem whose <code>!NAME</code>, <code>!ADDR</code> and
-<code>!ADDRTYPE</code> hold the name, the first address and <code>AF_INET</code>, and whose <code>!ADDR.</code>
-and <code>!ALIAS.</code> list the two Arrays with their counts at <code>0</code>. The class methods
-<code>gethostbyname(name)</code> and <code>gethostbyaddr(address)</code> of <code>Socket</code> answer a new
-<code>HostInfo</code> for their argument, and <code>gethostname</code> answers what
+lookup gives, <code>addr</code> an Array of all its addresses in an unspecified order,
+<code>address</code> the first of them, and <code>alias</code> an Array of the other names the lookup
+reports, which may be none. For a host that is not found, <code>name</code> answers
+<code>host</code> as it was given, <code>address</code> the null string, and <code>addr</code> and <code>alias</code> empty
+Arrays. A <code>host</code> that is the null string or is left out raises <code>SYNTAX 93.901</code>.
+<code>makeStem</code> answers a new stem whose <code>!NAME</code>, <code>!ADDR</code> and <code>!ADDRTYPE</code> hold the
+name, the first address and <code>AF_INET</code>, and whose <code>!ADDR.</code> and <code>!ALIAS.</code> list the
+two Arrays with their counts at <code>0</code>. The
+class methods <code>gethostbyname(name)</code> and <code>gethostbyaddr(address)</code> of <code>Socket</code>
+answer a new <code>HostInfo</code> for their argument, and <code>gethostname</code> answers what
 <a href="rxsock/sockets.html#r-rxsock.sockets.host">SockGetHostName</a> answers.</p>
 <pre><code class="language-rexx">h = .HostInfo~new('localhost')
 say h~class~id (h~name \== '') h~address h~addr~class~id (h~addr~items &gt;= 1) h~addr[1] h~alias~class~id
@@ -143983,6 +143990,11 @@ arguments from it. ooRexx raises <code>SYNTAX 98.913</code> for <code>DO OVER</c
 for <code>Method~new</code> and <code>Routine~new</code>, and <code>SYNTAX 88.913</code> for <code>sendWith</code>
 (<a href="classes/variablereference.html#r-class.variablereference.deviation.213">rule</a>).
 Ruled by the owner on 2026-12-11 (#1097).</p>
+<h2 id="214-withdrawn"><a class="header" href="#214-withdrawn">214. Withdrawn</a></h2>
+<p>The other names a host lookup of the <code>rxsock</code> library reports, and the order of
+the host's addresses: the specification leaves both unspecified
+(<a href="rxsock/sockets.html#r-rxsock.sockets.host">the host rule</a>). Withdrawn by the owner on 2026-12-12
+(#1551).</p>
 <h2 id="215-an-inetaddress-keeps-its-value-after-a-refused-assignment"><a class="header" href="#215-an-inetaddress-keeps-its-value-after-a-refused-assignment">215. An InetAddress keeps its value after a refused assignment</a></h2>
 <p>An assignment to an attribute of an <code>InetAddress</code> from the <code>socket.cls</code> package
 that raises a condition leaves the attribute as it was. ooRexx stores the

@@ -538,15 +538,16 @@ inaddr_any 0
 <p><code>.HostInfo~new(host)</code> looks a host up by its dotted decimal address, as
 <a href="sockets.html#r-rxsock.sockets.host">SockGetHostByAddr</a> does, or by its name, as
 <code>SockGetHostByName</code> does. For a host that is found, <code>name</code> answers the name the
-lookup gives, <code>address</code> its first address, <code>addr</code> an Array of all its addresses,
-and <code>alias</code> an Array of its other names. For a host that is not found, <code>name</code>
-answers <code>host</code> as it was given, <code>address</code> the null string, and <code>addr</code> and
-<code>alias</code> empty Arrays. A <code>host</code> that is the null string or is left out raises
-<code>SYNTAX 93.901</code>. <code>makeStem</code> answers a new stem whose <code>!NAME</code>, <code>!ADDR</code> and
-<code>!ADDRTYPE</code> hold the name, the first address and <code>AF_INET</code>, and whose <code>!ADDR.</code>
-and <code>!ALIAS.</code> list the two Arrays with their counts at <code>0</code>. The class methods
-<code>gethostbyname(name)</code> and <code>gethostbyaddr(address)</code> of <code>Socket</code> answer a new
-<code>HostInfo</code> for their argument, and <code>gethostname</code> answers what
+lookup gives, <code>addr</code> an Array of all its addresses in an unspecified order,
+<code>address</code> the first of them, and <code>alias</code> an Array of the other names the lookup
+reports, which may be none. For a host that is not found, <code>name</code> answers
+<code>host</code> as it was given, <code>address</code> the null string, and <code>addr</code> and <code>alias</code> empty
+Arrays. A <code>host</code> that is the null string or is left out raises <code>SYNTAX 93.901</code>.
+<code>makeStem</code> answers a new stem whose <code>!NAME</code>, <code>!ADDR</code> and <code>!ADDRTYPE</code> hold the
+name, the first address and <code>AF_INET</code>, and whose <code>!ADDR.</code> and <code>!ALIAS.</code> list the
+two Arrays with their counts at <code>0</code>. The
+class methods <code>gethostbyname(name)</code> and <code>gethostbyaddr(address)</code> of <code>Socket</code>
+answer a new <code>HostInfo</code> for their argument, and <code>gethostname</code> answers what
 <a href="sockets.html#r-rxsock.sockets.host">SockGetHostName</a> answers.</p>
 <pre><code class="language-rexx">h = .HostInfo~new('localhost')
 say h~class~id (h~name \== '') h~address h~addr~class~id (h~addr~items &gt;= 1) h~addr[1] h~alias~class~id
