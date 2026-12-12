@@ -113,9 +113,10 @@ counts as a major one, as Cargo reads it.
   stay where they are. The libraries keep the names `librexx.so.4` and
   `librexxapi.so.4` until ooRexx changes them.
 - **The Rust crates**: the items that the `correxxt` crate's API
-  documentation shows, except its `sim` module. `correxxt` is the crate to
-  embed. Items hidden from its documentation, the `sim` module, and the other
-  crates, which are its parts, can change in any release.
+  documentation shows when built with the default features, except its `sim`
+  module. `correxxt` is the crate to embed. Items hidden from its
+  documentation, the `sim` module, what a non-default feature adds, and the
+  other crates, which are its parts, can change in any release.
 - **The command line and environment.** The `rexx` and `rexxc` forms that the
   specification describes, `-u` among them, and the environment variables it
   defines, `REXX_PATH` among them, are behaviour. The environment variables

@@ -65,8 +65,7 @@
 //!   [`NOT_IMPLEMENTED_EXIT`], and [`DEADLINE_EXIT`] with its message
 //!   [`DEADLINE_REPORT`] for a run past [`Invocation::with_deadline`].
 //! * [`sim`]: the deterministic thread switching the tests run under, and the
-//!   [`sim::SimReport`] a simulated run answers in
-//!   [`Outcome::sim`].
+//!   [`sim::SimReport`] a simulated run answers.
 //!
 //! Items hidden from these pages, such as the library half of the `rexx`,
 //! `rexxc` and `rexx-ir` commands, serve this repository's own commands and
@@ -74,8 +73,9 @@
 //!
 //! # What stays the same between releases
 //!
-//! [The user guide][compatibility] promises the items these pages show, except
-//! the [`sim`] module. Hidden items, [`sim`] and the other crates, which are
+//! [The user guide][compatibility] promises the items these pages show, built
+//! with the default features, except the [`sim`] module. Hidden items,
+//! [`sim`], what a non-default feature adds, and the other crates, which are
 //! this crate's parts, can change in any release.
 //!
 //! # The other crates
@@ -526,6 +526,7 @@ pub struct Outcome {
     /// What the run cost in stack; see `StackSpan`.
     pub stack: StackSpan,
     /// How many times `Heap::collect` ran during this program.
+    #[doc(hidden)]
     pub collections: u64,
     /// `Heap::peak_body_bytes` at the end of the run, for this crate's tests.
     #[cfg(test)]
@@ -540,8 +541,10 @@ pub struct Outcome {
     /// body shape the parser and the image decoder never build. A body or
     /// clause past a width of its compiled form raises `SYNTAX 5` instead and
     /// is not counted.
+    #[doc(hidden)]
     pub chunks_refused: usize,
     /// The simulation mode's report, for a run in it.
+    #[doc(hidden)]
     pub sim: Option<SimReport>,
     /// The would-be park points the run reached.
     #[cfg(feature = "pinning")]

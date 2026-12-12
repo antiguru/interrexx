@@ -20,9 +20,9 @@
 //! sim:replay=FILE        the decisions FILE holds taken in place of drawn
 //! ```
 //!
-//! The tests run under this mode, chosen by [`SwitchMode::Sim`] as an
-//! invocation's switch mode or by `REXX_SWITCH_MODE`. It is outside the API
-//! the user guide promises: any release may change it.
+//! The tests run under this mode, which `REXX_SWITCH_MODE` selects with the
+//! settings above. It is outside the API the user guide promises: any release
+//! may change it.
 
 pub use crate::invocation::SwitchMode;
 
