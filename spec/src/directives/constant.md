@@ -249,6 +249,35 @@ say "prolog" / ::class k / ::constant a (undefined_xyz()) => 43.1
 ::class k / ::constant a (1)) => 21.913
 ```
 
+r[dir.constant.expression.labels]
+No label is visible from an expression: a function call in it finds a routine,
+a built-in function or an external function, never a label of the main
+program or of a method, whose name is not found or names a routine of its own.
+
+```rexx
+call try 'say "prolog"', 'lab: return "a label"', '::class k', -
+  '::constant a (lab())'
+call try 'lab: return "a label"', '::routine lab', -
+  '  return "a routine"', '::class k', '::constant a (lab())'
+exit
+try:
+  signal on syntax name e
+  src = .array~new
+  do i = 1 to arg()
+    src~append(arg(i))
+  end
+  p = .package~new('spec-dir-constant-labels', src)
+  say p~findClass('K')~a
+  return
+e: say condition('o')~code
+  return
+```
+
+```output
+43.1
+a routine
+```
+
 r[dir.constant.expression.shared]
 The expressions of one class run in one activation, which starts at the
 class's first expression and ends after its last. A variable that one
