@@ -163,7 +163,11 @@ impl Interp {
     /// returns before -- and sets no flags and calls nothing.
     fn announce_entry_after_trace(&mut self, code: &Code<'_>) {
         self.allow_entry_after_exposes(code);
-        self.announce_entry();
+        // A `>I>` the destination refused owes no `<I<` on this route, where
+        // it does on the `TRACE` function's and the package's, as on ooRexx.
+        if self.announce_entry() {
+            self.activation_mut().trace_entry = TraceEntry::Spent;
+        }
     }
 
     /// [`Interp::announce_entry_after_trace`] for the `TRACE()` function,
@@ -175,20 +179,18 @@ impl Interp {
     }
 
     /// The `>I>` of [`Interp::announce_entry_after_trace`], once the entry
-    /// state says whether it may still come.
-    fn announce_entry(&mut self) {
+    /// state says whether it may still come. Answers whether the destination
+    /// refused the line.
+    fn announce_entry(&mut self) -> bool {
         // The line's `STACKFRAME` is the body's first clause, as on the
         // package route, whichever clause the `TRACE` is.
         let trace_clause = self.save_clause_state();
         let entered = self.enter_first_clause();
-        // A `>I>` the destination refused owes no `<I<` on this route, where
-        // it does on the `TRACE` function's and the package's, as on ooRexx.
-        if self.trace_invocation_entry() {
-            self.activation_mut().trace_entry = TraceEntry::Spent;
-        }
+        let refused = self.trace_invocation_entry();
         if entered {
             self.restore_clause_state(trace_clause);
         }
+        refused
     }
 
     /// The entry announcement stays allowed past an `EXPOSE`, so a `TRACE` that

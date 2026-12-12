@@ -1,7 +1,7 @@
 /* A .TRACEOUTPUT destination that refuses a method's >I> line by raising
    HALT: after the TRACE instruction's announcement no <I< line follows, after
-   the package's ::OPTIONS TRACE announcement one does. The destination shows
-   only the >I> and <I< lines it gets. */
+   the package's ::OPTIONS TRACE announcement and the TRACE function's one
+   does. The destination shows only the >I> and <I< lines it gets. */
 signal on syntax name s1
 .traceOutput~destination(.d~new)
 say .w~new~instruction
@@ -17,6 +17,11 @@ signal on syntax name s3
 say .p~new~packaged
 s3: .traceOutput~destination
 say 'packaged:' condition('o')~code
+signal on syntax name s4
+.traceOutput~destination(.d~new)
+say .w~new~function
+s4: .traceOutput~destination
+say 'function:' condition('o')~code
 exit
 ::requires 'trace_entry_refused.cls'
 ::class w
@@ -25,6 +30,9 @@ exit
   return 1
 ::method fragment
   interpret 'trace l'
+  return 1
+::method function
+  old = trace('L')
   return 1
 ::class d
 ::method init
