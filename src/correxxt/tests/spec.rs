@@ -550,7 +550,9 @@ fn build_daemon(daemon: &Path) -> Result<(), String> {
 /// a traceback line that shows them is compared without them. The text of a
 /// message is unspecified too (`r[conv.error.text]`), so an error report line
 /// is compared only up to the colon after its numbers, as the corpus compares
-/// a run's error stream; a trace line stays whole.
+/// a run's error stream, and a built-in level of a traceback, which a build
+/// may show or not (`r[class.stackframe.builtin]`), is dropped; a trace line
+/// stays whole.
 fn library_lines_normalised(bytes: &[u8]) -> String {
     let cut = support::error_text::cut_report_lines(bytes);
     String::from_utf8_lossy(&support::normalize_library_lines(&cut)).into_owned()
