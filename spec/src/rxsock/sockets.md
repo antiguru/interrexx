@@ -3,7 +3,7 @@ element: "SockSocket"
 kind: chapter
 syntax: "SockSocket(domain, type, protocol); SockClose(socket); SockSoClose(socket); SockShutDown(socket, how); SockBind(socket, address); SockListen(socket, backlog); SockConnect(socket, address); SockAccept(socket [, address]); SockGetSockName(socket, address); SockGetPeerName(socket, address); SockSend(socket, data [, flags]); SockSendTo(socket, data [, flags], address); SockRecv(socket, variable, length [, flags]); SockRecvFrom(socket, variable, length [, flags], address); SockGetSockOpt(socket, level, option, variable); SockSetSockOpt(socket, level, option, value); SockIoctl(socket, command, value); SockSelect(read, write, except [, timeout]); SockGetHostByName(name, host); SockGetHostByAddr(address, host); SockGetHostName(); SockGetHostId()"
 rexxref: "Rexx Socket Functions Library (rxsock) > Functions"
-deviations: [204]
+deviations: [204, 217]
 ---
 
 # Sockets
@@ -499,8 +499,8 @@ addresses, and which other names a lookup reports, are unspecified: a lookup
 may report no other names. A host that is given by an address in dotted form is
 its own name and has no other names. `SockGetHostName()` answers the name
 of this host. `SockGetHostId()` answers the first IPv4 address outside the
-loopback range in interface-list order, leaving the last IPv4 address out
-of the search. If the list is available and no address qualifies, it raises
+loopback range in interface-list order, the last interface included
+([the deviation rule](r:rxsock.sockets.deviation.217)). If the list is available and no address qualifies, it raises
 `SYNTAX 40.1`. If the system cannot read the interface list, it answers
 `0.0.0.0`.
 
@@ -579,3 +579,10 @@ receive 0 []
 accept -1 9
 0
 ```
+
+r[rxsock.sockets.deviation.217]
+`SockGetHostId` examines every entry of the interface list, so it finds an
+address that is outside the loopback range on the last interface alone. ooRexx
+never examines the last entry of the list, whatever its address family: where
+IPv6 is off and the only such address is on the last interface, it answers an
+address that no interface has ([Deviation 217](../deviations.md)).
