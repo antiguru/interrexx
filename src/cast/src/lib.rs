@@ -23,7 +23,8 @@
 //! into a pointer is `std::ptr::without_provenance`.
 //!
 //! This crate is a part of correxxt. A program that runs Rexx starts at the
-//! `correxxt` crate, which also maps the other parts.
+//! [`correxxt`](https://docs.rs/correxxt) crate, which also maps the other
+//! parts.
 
 // The conversions are written here, once each, behind the names above.
 #![allow(clippy::as_conversions)]

@@ -3,7 +3,8 @@
 //! state.
 //!
 //! This crate is a part of correxxt. A program that runs Rexx starts at the
-//! `correxxt` crate, which also maps the other parts.
+//! [`correxxt`](https://docs.rs/correxxt) crate, which also maps the other
+//! parts.
 
 // On 64-bit Windows, REXXENTRY (APIENTRY) uses the C ABI. On 32-bit
 // Windows the classic exports would need stdcall signatures.

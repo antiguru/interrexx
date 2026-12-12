@@ -2,7 +2,8 @@
 //! at startup, built from this crate's `rexx/` sources.
 //!
 //! This crate is a part of correxxt. A program that runs Rexx starts at the
-//! `correxxt` crate, which also maps the other parts.
+//! [`correxxt`](https://docs.rs/correxxt) crate, which also maps the other
+//! parts.
 
 /// The library program.
 pub struct Program {

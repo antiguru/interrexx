@@ -7,7 +7,8 @@
 //! [`host_api_libraries`].
 //!
 //! This crate is a part of correxxt. A program that runs Rexx starts at the
-//! `correxxt` crate, which also maps the other parts.
+//! [`correxxt`](https://docs.rs/correxxt) crate, which also maps the other
+//! parts.
 
 /// The C API's libraries on one host.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -14,7 +14,8 @@
 //! outside the rendered set. [`errors::MESSAGES`] carries these texts.
 //!
 //! This crate is a part of correxxt. A program that runs Rexx starts at the
-//! `correxxt` crate, which also maps the other parts.
+//! [`correxxt`](https://docs.rs/correxxt) crate, which also maps the other
+//! parts.
 
 pub mod errors {
     include!(concat!(env!("OUT_DIR"), "/errors.rs"));

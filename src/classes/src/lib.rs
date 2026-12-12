@@ -1,7 +1,8 @@
 //! The ooRexx class/method-dictionary model.
 //!
 //! This crate is a part of correxxt. A program that runs Rexx starts at the
-//! `correxxt` crate, which also maps the other parts.
+//! [`correxxt`](https://docs.rs/correxxt) crate, which also maps the other
+//! parts.
 
 mod class_graph;
 mod method_dict;

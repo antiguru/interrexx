@@ -14,7 +14,9 @@
 //! error. An [`Invocation`] says what a command line would supply: the
 //! argument string ([`Invocation::with_argument`]), standard input
 //! ([`ProgramInput`]), the environment, the working directory, and bounds on
-//! time and memory.
+//! time and memory. [`join_command_line`] makes the argument string from
+//! command-line words as `rexx` does, and [`StartType`] says whether the
+//! program runs as a command, a subroutine or a function.
 //!
 //! ```
 //! use correxxt::{Invocation, run_program};
@@ -29,8 +31,9 @@
 //!
 //! Without [`Invocation::with_sinks`], standard output and standard error,
 //! a command's included, are collected in the [`Outcome`] rather than written
-//! to this process's own streams. Each run has its own `.environment` and
-//! objects.
+//! to this process's own streams; [`Sinks`] hands them over as the run goes.
+//! Each run has its own `.environment` and objects. [`Outcome::stack`]
+//! reports the stack the run's calls took, as a [`StackSpan`].
 //!
 //! * [`run_program_named`] takes a program name that is not UTF-8.
 //! * [`translate_program`] checks a program without running it, and
@@ -39,6 +42,8 @@
 //! * [`install_signal_handlers`] installs the SIGINT, SIGTERM and SIGHUP
 //!   handlers that halt every running program. A host that does not call it
 //!   keeps its own dispositions.
+//! * [`flush_c_streams`] writes out what native code left in C's standard
+//!   streams, for a sink to call before it writes.
 //! * [`INTERPRETER_STACK_BYTES`] is the stack each interpreter thread asks
 //!   for.
 //!
@@ -53,8 +58,9 @@
 //!
 //! # The rest of the crate root
 //!
-//! These items serve the commands and the tests, and an embedding can use
-//! them too:
+//! These items serve the commands and the tests. An embedding can use the
+//! first two groups; the others are for this repository's own tools and
+//! tests.
 //!
 //! * The environment variables a run reads: [`UNBUFFERED_ENV`],
 //!   [`HEAP_LIMIT_ENV`] and [`HASH_SEED_ENV`], with [`unbuffered_requested`],
@@ -65,12 +71,19 @@
 //! * [`launcher`]: the `rexx` and `rexxc` command lines; [`render_ir`]: what
 //!   `rexx-ir` prints.
 //! * The deterministic thread switching the tests run under: [`SwitchMode`],
-//!   [`SimConfig`] and what it holds, and the [`SimReport`] a run answers.
-//! * [`use_api_service`]: the API service a test harness's programs reach
-//!   instead of the user's.
+//!   [`SimConfig`] and what it holds, the [`SimReport`] a run answers, and
+//!   [`SIM_CHILD_ENV`], which a simulated run sets for the commands it starts.
+//! * For the tests: [`use_api_service`], the API service a test harness's
+//!   programs reach instead of the user's; [`FrameBlock`], the register frame
+//!   blocks [`Invocation::with_frame_block`] sets; [`internal_routine_names`]
+//!   and [`internal_routine_rows`], which a test re-derives from the
+//!   reference build; [`native_entry_points`], every [`NativeEntryPoint`] a
+//!   `LIBRARY REXX` method can bind to; and [`NIGHTLY`], whether this build
+//!   accepts `::OPTIONS EXPERIMENTAL`.
 //!
-//! [The user guide][compatibility] says which of these, and which environment
-//! variables, stay the same between releases.
+//! [The user guide][compatibility] promises every public item of these
+//! crates between releases, and says which environment variables stay the
+//! same.
 //!
 //! # The other crates
 //!
