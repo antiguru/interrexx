@@ -8,12 +8,16 @@ kind: chapter
 A Deviation is a declared difference between correxxt and ooRexx. Every
 example on which the two answer differently belongs to one; any other
 difference is a defect. Each entry says what correxxt does and how ooRexx
-differs. A number is never reused: a withdrawn Deviation keeps its number
-and says what replaced it. This chapter is informative; where a Deviation
-touches a page of this book, that page states it as a rule whose identifier
-ends `deviation.N`. An entry the owner ruled on says so, with the date and,
-in parentheses, the issue that records the ruling, or the pull request where
-no issue does; the date stands alone where neither records it.
+differs. A number is never reused: a withdrawn Deviation keeps its number and
+says what replaced it. This chapter is informative; where a Deviation touches
+a page of this book, that page states it as a rule whose identifier ends
+`deviation.N`. An entry the owner ruled on says so, with the date and, in
+parentheses, the issue that records the ruling, or the pull request where no
+issue does; the date stands alone where neither records it. An entry the owner
+accepted only by merging the pull request that added it says so, with that
+pull request and the date it merged. An entry withdrawn or narrowed because
+ooRexx changed names the ooRexx revision and its upstream bugs in the
+parentheses instead.
 
 ## 0. Trace indentation
 
@@ -1663,8 +1667,8 @@ The normal subclass and constructor rules apply when `TraceObject~subclass`
 creates a class at run time. ooRexx creates the subclass, then raises
 `SYNTAX 41.1` when `NEW` first instantiates it. A class declared with
 `::CLASS ... SUBCLASS TraceObject` can be instantiated on both interpreters
-([example](r:class.traceobject.deviation.184)). Ruled by the owner on
-2026-11-24 (#1036).
+([example](r:class.traceobject.deviation.184)). Accepted by the owner on
+2026-11-25 (#1047).
 
 ## 185. A macro's search position
 
@@ -1678,7 +1682,7 @@ return code of 0, and its `RexxQueryMacro` answers the stored position through
 an `unsigned short`, so a macro added at 65537 reads back as 1. A position other
 than 1 or 2 names no place in the search for a routine, so such a macro is
 reported as present but no call finds it. The RexxUtil functions take `B` and
-`A` only, on both interpreters. Ruled by the owner on 2026-11-25 (#1054).
+`A` only, on both interpreters. Accepted by the owner on 2026-11-26 (#1056).
 
 ## 186. Experimental language features
 
