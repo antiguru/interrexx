@@ -2,8 +2,8 @@
 //! (`r[rxsock.sockets.host]`), through the system's resolver: `getaddrinfo`
 //! and `getnameinfo` (`dns-lookup`), which consult every source the host's
 //! name service configuration names. They give the official name and the
-//! addresses, and a lookup reports no other names of the host
-//! (`r[rxsock.sockets.deviation.214]`).
+//! addresses in the resolver's order, and a lookup reports no other names of
+//! the host, which `r[rxsock.sockets.host]` allows.
 
 #[cfg(unix)]
 use libc::{AI_CANONNAME, NI_NAMEREQD};
@@ -21,7 +21,7 @@ pub(super) struct Host {
     pub(super) addresses: Vec<Ipv4Addr>,
 }
 
-/// `gethostbyname(name)` for `AF_INET`, `None` where it finds nothing.
+/// The `AF_INET` host `name`, `None` where the lookup finds nothing.
 pub(super) fn by_name(name: &[u8]) -> Option<Host> {
     // glibc's `__nss_hostname_digits_dots`: a name of digits and dots, not
     // ending in a dot, is an address or nothing.
@@ -73,7 +73,8 @@ fn by_name_in_resolver(name: &[u8]) -> Option<Host> {
     })
 }
 
-/// `gethostbyaddr(address, 4, AF_INET)`, `None` where it finds nothing.
+/// The host whose `AF_INET` address is `address`, `None` where the lookup
+/// finds nothing.
 pub(super) fn by_addr(address: Ipv4Addr) -> Option<Host> {
     let socket = SocketAddr::V4(SocketAddrV4::new(address, 0));
     let (name, _) = dns_lookup::getnameinfo(&socket, NI_NAMEREQD).ok()?;

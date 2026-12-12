@@ -3,7 +3,7 @@ element: "SockSocket"
 kind: chapter
 syntax: "SockSocket(domain, type, protocol); SockClose(socket); SockSoClose(socket); SockShutDown(socket, how); SockBind(socket, address); SockListen(socket, backlog); SockConnect(socket, address); SockAccept(socket [, address]); SockGetSockName(socket, address); SockGetPeerName(socket, address); SockSend(socket, data [, flags]); SockSendTo(socket, data [, flags], address); SockRecv(socket, variable, length [, flags]); SockRecvFrom(socket, variable, length [, flags], address); SockGetSockOpt(socket, level, option, variable); SockSetSockOpt(socket, level, option, value); SockIoctl(socket, command, value); SockSelect(read, write, except [, timeout]); SockGetHostByName(name, host); SockGetHostByAddr(address, host); SockGetHostName(); SockGetHostId()"
 rexxref: "Rexx Socket Functions Library (rxsock) > Functions"
-deviations: [204, 214]
+deviations: [204]
 ---
 
 # Sockets
@@ -491,10 +491,13 @@ r[rxsock.sockets.host]
 found it and `0` where it did not. `SockGetHostByAddr(address, host [, family])`
 looks it up by its address, with the family as the number `2` where it is given.
 They set the stem `host`: its field `name` to the official name of the host,
-`addr` to its address in dotted form, `addrtype` to `AF_INET`, and `alias.0` to the number of
-other names of the host that the lookup reports, followed by the names in `alias.1` and on.
-Which other names a lookup reports is unspecified, and it may report none. A host that is given by
-an address in dotted form is its own name. `SockGetHostName()` answers the name
+`addr.0` to the number of its addresses, followed by the addresses in dotted
+form in `addr.1` and on, `addr` to the address in `addr.1`, `addrtype` to
+`AF_INET`, and `alias.0` to the number of other names of the host that the
+lookup reports, followed by the names in `alias.1` and on. The order of the
+addresses, and which other names a lookup reports, are unspecified: a lookup
+may report no other names. A host that is given by an address in dotted form is
+its own name and has no other names. `SockGetHostName()` answers the name
 of this host. `SockGetHostId()` answers the first IPv4 address outside the
 loopback range in interface-list order, leaving the last IPv4 address out
 of the search. If the list is available and no address qualifies, it raises
@@ -503,6 +506,7 @@ of the search. If the list is available and no address qualifies, it raises
 
 ```rexx
 say SockGetHostByName('127.0.0.1', 'h.') h.name h.addr h.addrtype h.alias.0
+say SockGetHostByName('localhost', 'h.') (h.addr.0 >= 1) (h.addr == h.addr.1)
 say SockGetHostByAddr('127.0.0.1', 'k.') k.addr k.addrtype
 say SockGetHostByAddr('127.0.0.1', 'k.', 2)
 say SockGetHostByAddr('x', 'k.')
@@ -512,6 +516,7 @@ say (length(SockGetHostName()) > 0)
 
 ```output
 1 127.0.0.1 127.0.0.1 AF_INET 0
+1 1 1
 1 127.0.0.1 AF_INET
 1
 0
@@ -573,22 +578,4 @@ say SockClose(conn)
 receive 0 []
 accept -1 9
 0
-```
-
-r[rxsock.sockets.deviation.214]
-`SockGetHostByName` and `SockGetHostByAddr` report no other names of a host:
-they set `alias.0` to `0`. ooRexx reports the other names the system's
-`gethostbyname` and `gethostbyaddr` give, such as the further names of a
-hosts-file line and the names of a DNS alias chain
-([Deviation 214](../deviations.md)).
-
-```rexx
-say SockGetHostByName('localhost', 'h.') h.alias.0
-say SockGetHostByAddr('127.0.0.1', 'k.') k.alias.0
-::requires 'rxsock' library
-```
-
-```output
-1 0
-1 0
 ```

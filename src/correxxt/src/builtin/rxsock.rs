@@ -1534,8 +1534,8 @@ pub(crate) fn get_peer_name(interp: &mut Interp, args: &[Option<ObjRef>]) -> Res
 /// Fills a host stem from `host`.
 fn write_host(interp: &mut Interp, stem: &Stem, host: &hosts::Host) {
     stem.set_text(interp, b"NAME", &host.name);
-    // A lookup reports no other names of the host
-    // (`r[rxsock.sockets.deviation.214]`).
+    // A lookup reports no other names of the host, which
+    // `r[rxsock.sockets.host]` allows.
     stem.set_number(interp, b"ALIAS.0", 0);
     stem.set_text(interp, b"ADDRTYPE", b"AF_INET");
     if let Some(first) = host.addresses.first() {

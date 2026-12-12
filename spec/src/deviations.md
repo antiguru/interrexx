@@ -1975,16 +1975,6 @@ for `Method~new` and `Routine~new`, and `SYNTAX 88.913` for `sendWith`
 ([rule](r:class.variablereference.deviation.213)).
 Ruled by the owner on 2026-12-11 (#1097).
 
-## 214. Other names of a host
-
-A host lookup of the `rxsock` library reports no other names of the host:
-`SockGetHostByName` and `SockGetHostByAddr` set `alias.0` to `0`, and a
-`HostInfo`'s `alias` is an empty Array. ooRexx reports the other names the
-system's `gethostbyname` and `gethostbyaddr` give, which depend on the host's
-name service configuration and, for a DNS alias chain, on how the domain is
-served at the time ([rule](r:rxsock.sockets.deviation.214)). Ruled by the
-owner on 2026-12-11 (#1551).
-
 ## 215. An InetAddress keeps its value after a refused assignment
 
 An assignment to an attribute of an `InetAddress` from the `socket.cls` package
