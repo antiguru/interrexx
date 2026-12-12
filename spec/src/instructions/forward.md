@@ -350,10 +350,11 @@ r[instr.forward.end]
 Without CONTINUE the running method ends when the message has been sent, so
 the clauses after the FORWARD do not run. The answer of the forwarded message
 is the answer of the original message, and when it has none the original has
-none. A condition that the forwarded message raises is raised in the caller of
-the method, not in the method: a trap in the method does not see it. If the
-receiver has no method of that name, the message is an error in the caller in
-the same way.
+none; after a REPLY it has none to give
+([FORWARD after REPLY](r:instr.forward.reply)). A condition that the forwarded
+message raises is raised in the caller of the method, not in the method: a
+trap in the method does not see it. If the receiver has no method of that
+name, the message is an error in the caller in the same way.
 
 ```rexx
 d = .d~new
@@ -418,8 +419,12 @@ After a [REPLY](r:instr.reply.once) the original message has been answered, so
 a FORWARD without CONTINUE has no answer to give it. After a REPLY with an
 expression such a FORWARD raises `SYNTAX 98.937`, as an EXIT with an
 expression does, and sends nothing. After a REPLY without one it sends the
-message and the answer goes nowhere. A FORWARD with CONTINUE gives its answer
-to the running method and is not affected.
+message and the answer goes nowhere. A condition that the forwarded message
+raises then has no caller to go to: it ends the method, a trap in the method
+does not see it, and an error's message goes to standard error while the
+program goes on, as for [an error after a REPLY](r:instr.reply.once). A
+FORWARD with CONTINUE gives its answer to the running method and is not
+affected.
 
 ```rexx
 log = .array~new
@@ -428,7 +433,10 @@ say o~valued
 o~wait
 o~bare
 o~wait
+o~failing
+o~settled
 do l over log; say l; end
+say 'main continues'
 exit
 ::class f
 ::method init
@@ -439,6 +447,7 @@ exit
   expose done
   guard on when done
   done = .false
+::method settled
 ::method valued
   expose log done
   signal on syntax name oops
@@ -451,6 +460,12 @@ oops: log~append('valued' condition('o')~code)
 ::method bare
   reply
   forward message('LAST')
+::method failing
+  expose log
+  signal on syntax name oops
+  reply
+  forward message('BAD')
+oops: log~append('failing trapped' condition('o')~code)
 ::method seen
   expose log
   log~append('seen')
@@ -460,6 +475,10 @@ oops: log~append('valued' condition('o')~code)
   log~append('last')
   done = .true
   return 'dropped'
+::method bad
+  expose log
+  log~append('bad')
+  return 1 + 'a'
 ```
 
 ```output
@@ -468,6 +487,8 @@ seen
 continued with answer
 valued 98.937
 last
+bad
+main continues
 ```
 
 ## Where FORWARD may appear
