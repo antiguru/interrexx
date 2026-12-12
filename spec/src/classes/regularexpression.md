@@ -32,7 +32,7 @@ r[class.regularexpression.creation]
 `init`, `uninit`, `parse`, `match`, `pos` and `position`, besides the methods
 that every class has. `uninit` is public (`hasMethod('uninit')` answers 1),
 but what it does is not part of this specification, except for the calls that
-follow it ([Deviation 88](r:class.regularexpression.deviation.88)). The class
+follow it ([Deviation 88](../deviations.md)). The class
 may have private and undocumented methods besides these; they are not part of
 this specification either. Its only superclass is `Object` and it inherits no
 mixin class ([the hierarchy rule](r:class.index.hierarchy)). `new` makes an
@@ -819,6 +819,40 @@ gone~match('ab') => 98.901
 gone~pos('ab') => 98.901
 gone~parse('ab') => 98.901
 gone~uninit => 91.999
+```
+
+r[class.regularexpression.nesting]
+A pattern may nest groups and alternatives 99999 levels deep, each `(` and
+each `|` being a level. A pattern that nests deeper raises `SYNTAX 5`, which
+is no compile error of the pattern: `parse` leaves the expression and `!POS`
+as they were, and `new` makes no expression. ooRexx runs out of stack and
+crashes on such a pattern, and already on one of about 50000 groups
+([Deviation 88](../deviations.md)).
+
+```rexx
+re = .RegularExpression~new('b')
+deep = copies('(', 99999) || 'a' || copies(')', 99999)
+say re~parse(deep) re~position re~match('a')
+say re~parse('a' || copies('|a', 99999))
+x = re~parse(deep)
+signal on syntax name a
+say re~parse('(' || deep || ')')
+a: say condition('o')~code re~position re~match('a')
+signal on syntax name b
+say re~parse('a' || copies('|a', 100000))
+b: say condition('o')~code
+signal on syntax name c
+other = .RegularExpression~new('(' || deep || ')')
+c: say condition('o')~code
+::requires "rxregexp.cls"
+```
+
+```output no-oracle
+0 199999 1
+0
+5.0 199999 1
+5.0
+5.0
 ```
 
 r[class.regularexpression.deviation.89]
