@@ -413,6 +413,63 @@ result is LIT
 method trapped 97.1
 ```
 
+r[instr.forward.reply]
+After a [REPLY](r:instr.reply.once) the original message has been answered, so
+a FORWARD without CONTINUE has no answer to give it. After a REPLY with an
+expression such a FORWARD raises `SYNTAX 98.937`, as an EXIT with an
+expression does, and sends nothing. After a REPLY without one it sends the
+message and the answer goes nowhere. A FORWARD with CONTINUE gives its answer
+to the running method and is not affected.
+
+```rexx
+log = .array~new
+o = .f~new(log)
+say o~valued
+o~wait
+o~bare
+o~wait
+do l over log; say l; end
+exit
+::class f
+::method init
+  expose log done
+  use arg log
+  done = .false
+::method wait unguarded
+  expose done
+  guard on when done
+  done = .false
+::method valued
+  expose log done
+  signal on syntax name oops
+  reply 'replied'
+  forward message('SEEN') continue
+  log~append('continued with' result)
+  forward message('SEEN')
+oops: log~append('valued' condition('o')~code)
+  done = .true
+::method bare
+  reply
+  forward message('LAST')
+::method seen
+  expose log
+  log~append('seen')
+  return 'answer'
+::method last
+  expose log done
+  log~append('last')
+  done = .true
+  return 'dropped'
+```
+
+```output
+replied
+seen
+continued with answer
+valued 98.937
+last
+```
+
 ## Where FORWARD may appear
 
 r[instr.forward.method]
