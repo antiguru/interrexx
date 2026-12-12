@@ -1,6 +1,7 @@
 ---
 element: "smtp"
 kind: class
+deviations: [216]
 ---
 
 # smtpmsg and smtp
@@ -67,7 +68,8 @@ r[rxsock.smtp.new]
 `.smtp~new` takes no argument, and one raises `SYNTAX 93.902`. A session has
 the attributes `authid` and `password`, which start as the null string,
 `cmdresponse`, which starts as an empty `Array`, `debug`, which starts as `0`,
-and `smtperrno`, which is unspecified until a command has been answered. What
+and `smtperrno`, which starts as the null string ([the deviation
+rule](r:rxsock.smtp.deviation.216)). What
 `localhost` and `response` answer, and what assigning either does, are
 unspecified. `send` given anything but an `smtpmsg` raises `SYNTAX 93.948`, and
 `logoff` on a session that has never connected raises `SYNTAX 97.1`.
@@ -286,8 +288,8 @@ first reply that does not have it they stop and answer `-1`, without sending
 the rest. `smtperrno` is then the code of that reply, but where the server
 refuses the message after its `.` line, `smtperrno` stays the code it answered
 to `DATA`. The code of the greeting is not checked. Where `debug` is set to
-anything but `0`, `connect` and `send` write lines to standard output whose text
-is unspecified.
+anything but `0`, `connect` and `send` may write lines to standard output, and
+how many they write and what the lines say are unspecified.
 
 ```rexx
 srv = .Socket~new
@@ -394,4 +396,22 @@ QUIT
 0
 EHLO name / MAIL FROM:<me@example.com> / DATA / From: <me@example.com> / Subject: Hi / text / . / QUIT
 0
+```
+
+## Deviations
+
+r[rxsock.smtp.deviation.216]
+`smtperrno` is the null string from `.smtp~new` until `connect` or `send` has
+had a reply to a command. ooRexx leaves it unset, so that it answers its own
+name, and prints `[SMTPERRNO]` in the example below ([Deviation
+216](../deviations.md)).
+
+```rexx
+m = .smtp~new
+say '['m~smtperrno']'
+::requires "smtp.cls"
+```
+
+```output
+[]
 ```
