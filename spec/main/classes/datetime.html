@@ -175,7 +175,7 @@
                     <main>
                         <h1 id="datetime"><a class="header" href="#datetime">DateTime</a></h1>
 <p class="references">rexxref: Builtin Classes &gt; Utility Classes &gt; DateTime Class; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; init; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromBaseDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromCivilTime (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromEuropeanDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromIsoDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromLongTime (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromNormalDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromNormalTime (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromOrderedDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromOrdinalDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromStandardDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromTicks (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromUsaDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromUtcIsoDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fromWeekNumberDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; maxDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; minDate (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; today (Class Method); Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; Arithmetic Methods; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; addDays; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; addHours; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; addMicroseconds; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; addMinutes; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; addSeconds; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; addWeeks; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; addYears; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; baseDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; civilTime; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; compareTo; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; date; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; day; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; dayMicroseconds; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; dayMinutes; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; dayName; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; daySeconds; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; daysInMonth; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; daysInYear; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; elapsed; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; europeanDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; fullDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; hashCode; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; hours; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; isLeapYear; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; isoDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; languageDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; longTime; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; makeString; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; microseconds; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; minutes; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; month; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; monthName; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; normalDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; normalTime; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; offset; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; orderedDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; ordinalDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; seconds; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; standardDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; string; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; ticks; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; timeOfDay; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; toLocalTime; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; toTimezone; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; toUtcTime; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; usaDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; utcDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; utcIsoDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; weekDay; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; weekNumber; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; weekNumberDate; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; weekNumberYear; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; weeksInYear; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; year; Builtin Classes &gt; Utility Classes &gt; DateTime Class &gt; yearDay</p>
-<p class="deviations">Deviations: D109, D126, D127, D128, D129, D130, D131, D132, D163, D183, D206</p>
+<p class="deviations">Deviations: D109, D126, D127, D128, D129, D130, D131, D132, D163, D183, D206, D210, D211, D212</p>
 <p>A <code>DateTime</code> is one moment of the Gregorian calendar, from the first
 microsecond of 1 January 0001 to the last of 31 December 9999, that carries
 the offset of the time zone it is read in. Its methods answer the parts of the
@@ -1145,13 +1145,20 @@ midnight, End takes the last microsecond of the day, and Respect keeps the
 receiver's time. The default is Start for <code>startOf</code> and End for <code>endOf</code>.
 <code>setStartOfWeek</code> changes the receiver's first weekday. A Class scope also
 sets the initial weekday for subsequently created instances. Monday is 1 and
-Sunday is 7. Locale selects the host's first weekday.
+Sunday is 7, and 0 also names Sunday. A word names a day by its first three
+characters, which must be the first three letters of the day's English name in
+any case, so <code>mon</code>, <code>Monday</code> and <code>MONXYZ</code> each name Monday but <code> mon</code> names no
+day, and an omitted weekday is Monday. Locale, in any case, selects the host's
+first weekday. Any other first weekday, a negative number included, raises
+<code>SYNTAX 88.916</code>
+(<a href="#r-class.datetime.deviation.212">Deviation 212</a>).
+<code>setStartOfWeek</code> answers the first weekday it sets: a number as given, or the
+number of the named day or of the host's first weekday.
 Minute and hour boundaries ignore the time option. The end of a day is
 always its last microsecond. Where the option applies, an empty or invalid
 option raises 40.920. A derived DateTime takes the class default weekday.
-A weekday name is read by its first three letters, with Monday as the
-default when omitted. A scope that does not abbreviate Class selects the
-instance. These three methods accept trailing arguments.</p>
+A scope that does not abbreviate Class selects the instance. These three
+methods accept trailing arguments.</p>
 <pre><code class="language-rexx">d = .datetime~new(2026, 12, 8, 13, 47, 26, 123456, 0)
 say d~startOf('hour', 1)
 say d~endOf('quarter', -2)
@@ -1219,6 +1226,105 @@ end
 1.000000001
 20261207 20261213
 88.916
+</code></pre>
+<pre><code class="language-rexx">d = .datetime~new(2026, 12, 9, 10, 30, 15, 0, 0)
+say d~setStartOfWeek(0) d~startOf('week')
+say d~setStartOfWeek('Fridays') d~startOf('week')
+</code></pre>
+<pre><code class="language-output">0 2026-12-06T00:00:00.000000
+5 2026-12-04T00:00:00.000000
+</code></pre>
+<div class="rule" id="r-class.datetime.period.names"><a href="#r-class.datetime.period.names">[class.datetime.period.names]</a></div>
+<p>A period is named by its name or an abbreviation that keeps its capitals:
+<code>MINute</code>, <code>Hour</code>, <code>Day</code>, <code>Week</code>, <code>MOnth</code>, <code>Quarter</code>, <code>Year</code>, <code>DEcade</code>,
+<code>Century</code> or <code>MILlennium</code>, in any case, for both methods (<a href="#r-class.datetime.deviation.211">Deviation
+211</a>). Any other period raises <code>SYNTAX 88.916</code>,
+and a shift that is not a whole number raises <code>SYNTAX 88.903</code>. A boundary
+outside the range of a <code>DateTime</code> raises <code>SYNTAX 88.917</code>, and only then
+(<a href="#r-class.datetime.deviation.210">Deviation 210</a>).</p>
+<pre><code class="language-rexx">d = .datetime~new(2026, 12, 9, 10, 30, 15, 0, 0)
+call show 'd~startOf()'
+call show 'd~startOf("minutes")'
+call show 'd~startOf("day", 0.5)'
+exit
+show:
+  signal on syntax name failed
+  interpret 'say' arg(1)
+  return
+failed: say '=&gt;' condition('o')~code
+  return
+</code></pre>
+<pre><code class="language-output">=&gt; 88.916
+=&gt; 88.916
+=&gt; 88.903
+</code></pre>
+<div class="rule" id="r-class.datetime.deviation.210"><a href="#r-class.datetime.deviation.210">[class.datetime.deviation.210]</a></div>
+<p><code>startOf</code> and <code>endOf</code> raise <code>SYNTAX 88.917</code> where the boundary they answer
+lies outside the range of a <code>DateTime</code>, whatever the period, and answer every
+boundary inside it, so <code>endOf</code> answers the last microsecond of 9999 for a
+period that ends then (<a href="../deviations.html">Deviation 210</a>). ooRexx raises
+<code>SYNTAX 40.19</code> where the boundary of a minute, hour, day, week, month or
+quarter is outside the range. It also refuses some boundaries inside it. It
+refuses <code>endOf</code> for a period that ends at the last microsecond of 9999, with
+<code>SYNTAX 40.19</code> for a minute to a quarter and <code>88.917</code> for a year or longer. And
+it refuses <code>startOf</code> and <code>endOf</code>, whatever the shift, where the receiver's own
+week, decade, century or millennium starts before year 1, with <code>SYNTAX 40.19</code>
+for the week and <code>88.917</code> for the longer periods.</p>
+<pre><code class="language-rexx">hi = .datetime~new(9999, 12, 31, 23, 0, 0, 0, 0)
+lo = .datetime~new(1, 1, 1, 0, 30, 0, 0, 0)
+say hi~endOf('day') hi~endOf('millennium')
+say lo~endOf('decade') lo~endOf('decade', 1)
+call show 'hi~startOf("hour", 1)'
+call show 'hi~endOf("week")'
+call show 'lo~startOf("minute", -31)'
+call show 'lo~startOf("decade")'
+exit
+show:
+  signal on syntax name failed
+  interpret 'say' arg(1)
+  return
+failed: say '=&gt;' condition('o')~code
+  return
+</code></pre>
+<pre><code class="language-output">9999-12-31T23:59:59.999999 9999-12-31T23:59:59.999999
+0009-12-31T23:59:59.999999 0019-12-31T23:59:59.999999
+=&gt; 88.917
+=&gt; 88.917
+=&gt; 88.917
+=&gt; 88.917
+</code></pre>
+<div class="rule" id="r-class.datetime.deviation.211"><a href="#r-class.datetime.deviation.211">[class.datetime.deviation.211]</a></div>
+<p><code>endOf</code> takes the abbreviations of a period that <code>startOf</code> takes, so <code>D</code> names
+a day for both (<a href="../deviations.html">Deviation 211</a>). ooRexx's <code>endOf</code> raises
+<code>SYNTAX 88.916</code> for <code>D</code> and takes a day from <code>DA</code> on.</p>
+<pre><code class="language-rexx">d = .datetime~new(2026, 12, 9, 10, 30, 15, 0, 0)
+say d~startOf('d') d~endOf('d')
+</code></pre>
+<pre><code class="language-output">2026-12-09T00:00:00.000000 2026-12-09T23:59:59.999999
+</code></pre>
+<div class="rule" id="r-class.datetime.deviation.212"><a href="#r-class.datetime.deviation.212">[class.datetime.deviation.212]</a></div>
+<p><code>setStartOfWeek</code> raises <code>SYNTAX 88.916</code> for a negative number, as for any
+other number outside 0 to 7 (<a href="../deviations.html">Deviation 212</a>). ooRexx takes
+a negative whole number, answers it, and starts the week on the day it names
+modulo 7, so -1 and -8 name Saturday, while it raises <code>SYNTAX 88.916</code> for 8
+and over.</p>
+<pre><code class="language-rexx">d = .datetime~new(2026, 12, 9, 10, 30, 15, 0, 0)
+call show 'd~setStartOfWeek(5)'
+call show 'd~setStartOfWeek(-1)'
+call show 'd~setStartOfWeek(8)'
+say d~startOf('week')
+exit
+show:
+  signal on syntax name failed
+  interpret 'say' arg(1)
+  return
+failed: say '=&gt;' condition('o')~code
+  return
+</code></pre>
+<pre><code class="language-output">5
+=&gt; 88.916
+=&gt; 88.916
+2026-12-04T00:00:00.000000
 </code></pre>
 <div class="rule" id="r-class.datetime.isoweek"><a href="#r-class.datetime.isoweek">[class.datetime.isoweek]</a></div>
 <p>The ISO 8601 week of a day is numbered by the week that holds the Thursday of

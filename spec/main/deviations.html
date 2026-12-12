@@ -1637,6 +1637,27 @@ more FINALLY instruction first and report its line in SIGL
 SIGNAL label and raises HALT, correxxt reports the completed clause in SIGL.
 On r13934 SIGL names the next clause. The control gives 11 on correxxt and
 12 on r13934 both with and without an intervening FINALLY.</p>
+<h2 id="210-a-datetime-period-boundary-outside-the-range"><a class="header" href="#210-a-datetime-period-boundary-outside-the-range">210. A DateTime period boundary outside the range</a></h2>
+<p><code>DateTime</code>'s <code>startOf</code> and <code>endOf</code> raise <code>SYNTAX 88.917</code> exactly where the
+boundary they answer lies outside the range of a <code>DateTime</code>, and answer the
+last microsecond of 9999 as the end of a period that ends then. ooRexx raises
+<code>SYNTAX 40.19</code> from an inner DATE call where the boundary of a minute, hour,
+day, week, month or quarter is outside the range, and refuses <code>endOf</code> for a
+period that ends at the last microsecond of 9999. It also refuses both
+methods, whatever the shift, where the receiver's own week, decade, century or
+millennium starts before year 1 (<a href="classes/datetime.html#r-class.datetime.deviation.210">rule</a>).
+Ruled by the owner on 2026-12-11 (#1456).</p>
+<h2 id="211-datetime-endofs-day-abbreviation"><a class="header" href="#211-datetime-endofs-day-abbreviation">211. DateTime endOf's day abbreviation</a></h2>
+<p><code>DateTime</code>'s <code>endOf</code> takes the abbreviations of a period that <code>startOf</code>
+takes, so <code>D</code> names a day. ooRexx's <code>endOf</code> raises <code>SYNTAX 88.916</code> for <code>D</code>
+and needs <code>DA</code> (<a href="classes/datetime.html#r-class.datetime.deviation.211">rule</a>). Ruled by the owner
+on 2026-12-11 (#1456).</p>
+<h2 id="212-datetimes-negative-first-weekday"><a class="header" href="#212-datetimes-negative-first-weekday">212. DateTime's negative first weekday</a></h2>
+<p><code>DateTime</code>'s <code>setStartOfWeek</code> raises <code>SYNTAX 88.916</code> for a negative number, as
+for any other number outside 0 to 7. ooRexx takes a negative whole number and
+starts the week on the day it names modulo 7, while it refuses 8 and over
+(<a href="classes/datetime.html#r-class.datetime.deviation.212">rule</a>). Ruled by the owner on 2026-12-11
+(#1456).</p>
 <h2 id="213-an-array-read-from-a-variablereference"><a class="header" href="#213-an-array-read-from-a-variablereference">213. An array read from a VariableReference</a></h2>
 <p>Where an array is read from a <code>VariableReference</code>, it is read from the value of
 the variable: <code>DO OVER</code> a reference iterates the items of the array the variable
