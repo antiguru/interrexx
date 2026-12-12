@@ -240,9 +240,10 @@ From the repository root, under the memory cap:
 * Mutation runs build with `--profile mutation`, so a mutant never overwrites the release binary.
 * `cargo test NAME` exits 0 when nothing matches; check the count of tests that ran.
 * The `licenses` CI workflow runs `scripts/check-licence-text.sh`, which fails when a tracked file
-  names the ooRexx licence, and `cargo deny check licenses` from the repository root, with and
-  without `--features correxxt/jit`, which fails when a dependency's licence is not one that
-  `deny.toml` allows.
+  names the ooRexx licence; `scripts/check-oorexx-citations.sh`, which fails when a tracked file
+  cites an ooRexx source file by name; and `cargo deny check licenses` from the repository root,
+  with and without `--features correxxt/jit`, which fails when a dependency's licence is not one
+  that `deny.toml` allows.
 
 Editing a `corpus/lang/*.rex` program requires regenerating its recorded source lines; the
 module comment of `src/parse/tests/sourceline_oracle.rs` has the procedure.

@@ -24,9 +24,10 @@ cargo build --release --locked
 
 The build needs no submodule. The commands are in `target/release`: `rexx`,
 `rexxc`, `rexx-ir`, and the `rxapi` service with its `rxqueue` and `rxsubcom`
-clients. `rexx` runs on its own. Native extensions also need the `librexx` and
-`librexxapi` libraries that the same build makes, which building only the `rexx`
-binary, or `cargo install correxxt`, does not install.
+clients. Beside them are the `librexx` and `librexxapi` libraries. `rexx` loads
+`librexx` from its own directory when it starts and runs nothing without it, so
+copy the commands and the libraries together; building only the `rexx` binary,
+or `cargo install correxxt`, gives a `rexx` that does not run.
 
 ### Windows and macOS installs
 
@@ -87,7 +88,8 @@ releases, and the known limits, supported platforms among them.
   embedding correxxt from Rust. C and C++ hosts and native extensions use the
   ooRexx API, whose headers are in [`include/`](include).
 - [Developing correxxt](docs/developing.md) for setup, tests and checks,
-  [Contributing](CONTRIBUTING.md) for pull requests, and
+  [Contributing](CONTRIBUTING.md) for a first test run that needs no setup and
+  for pull requests, and
   [`docs/design/`](docs/design) for how it is built and why.
 
 ## License
