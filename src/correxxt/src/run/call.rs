@@ -227,7 +227,15 @@ impl Interp {
         let Some(activation_body) = body_of(&program, selector) else {
             return Err(Loud::missing_body().into());
         };
-        let label = if search_labels {
+        // A `::CONSTANT` expression's level runs no body: its `body` of `None`
+        // reads as the main program's, whose labels the expression does not
+        // see (`r[dir.constant.expression.labels]`).
+        let runs_no_body = self
+            .activation()
+            .cold
+            .as_deref()
+            .is_some_and(|cold| cold.directive_clause.is_some());
+        let label = if search_labels && !runs_no_body {
             activation_body.labels.get(name).copied()
         } else {
             None
