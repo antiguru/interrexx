@@ -1,5 +1,8 @@
 //! The Rexx-written part of the interpreter's own library: one program, run
 //! at startup, built from this crate's `rexx/` sources.
+//!
+//! This crate is a part of correxxt. A program that runs Rexx starts at the
+//! `correxxt` crate, which also maps the other parts.
 
 /// The library program.
 pub struct Program {
