@@ -801,13 +801,17 @@ starts, as after the instruction `trace ?` at the start of a program: the
 question mark turns interactive tracing on and the letter stays `N`, the
 default. ooRexx answers the null string.
 
-## 104. A pending CALL trap at an EXIT in an internal routine
+## 104. A pending CALL trap at an EXIT in an internal routine or INTERPRET text
 
 When an EXIT inside an internal routine ends the program while a CALL trap is
 pending, the routine of the trap is called before the program ends, as for an
 EXIT in the main program, and it sees the variables of the routine that holds
-the EXIT, with `SIGL` the line of the EXIT. ooRexx ends the program without
-calling it.
+the EXIT, with `SIGL` the line of the EXIT. The same holds for an EXIT in the
+text of an INTERPRET in the main program, in an internal routine or in a
+`::ROUTINE`, whose EXIT ends the routine with its own trap pending. ooRexx ends
+the program, or the routine, without calling it
+([rule](r:cond.traps.deviation.104)). Ruled by the owner on 2026-12-11, with
+the INTERPRET case (#1353).
 
 ## 105. Access checks of started messages
 
@@ -947,7 +951,10 @@ the `unknown` of a `Stem`, a `VariableReference`, a `Directory`, a
 `StringTable` or a `Monitor`, `File~writeLines` and `File~searchPath` with a
 path that is no string) send it `request`, so an override is used. ooRexx
 sends such an instance neither message and uses the items it holds, unlike the
-subclasses of the other collection classes.
+subclasses of the other collection classes. `DO OVER` treats a `List` that
+`enhanced` gave methods of its own the same way, and ooRexx again uses the
+items it holds ([rule](r:instr.do.deviation.118)); widened by the owner's
+ruling on 2026-12-11 (#1097).
 
 ## 119. A second cancel of an Alarm or a Ticker sends nothing
 
@@ -1509,7 +1516,9 @@ boundary, or during a wait of the activity, such as `SysSleep`, a semaphore's
 native library that is not built into the interpreter. The activity goes on
 only once the message has finished, even where its wait or its call ended
 first. A message that arrives while another runs is held until that one has
-returned, waits or calls into such a library, the earliest held first. One
+returned, waits or calls into such a library, the earliest held first, and so
+is a call back into the interpreter that a routine of such a library makes
+then, among the messages in the order they arrive. One
 that arrives while another waits runs on top of it, and the earlier goes on
 only once the later has finished. A message the thread sends with
 `SendMessage` or one of its variants, whose method needs at its entry a guard
@@ -1540,7 +1549,8 @@ another sleeping activity or a call in flight may still end is not reported
 until they are gone. A loop that polls for such a change runs for ever, and
 nothing is said. ooRexx runs each attached thread's messages on that thread,
 alongside the other activities, and each such program completes. Issue #681
-tracks doing the same.
+tracks doing the same. Holding a library routine's call back with the messages
+was ruled by the owner on 2026-12-11 (#765).
 
 ## 179. Withdrawn
 
@@ -1570,7 +1580,9 @@ no clause and takes no stop, and a TRACE instruction in it is ignored. A method
 that the line starts runs on an activity of its own and is traced as it would
 be in the program. ooRexx traces the routine and stops after its clauses,
 reading a line at each. The ANSI standard (8.2.4) has no tracing while the line
-runs. Ruled by the owner on 2026-11-16 (#758).
+runs. A SIGNAL in such a routine stays in the routine, so the label it reaches
+and the clauses after it run untraced as well, until the routine returns to the
+line (#1531). Ruled by the owner on 2026-11-16 (#758).
 
 ## 183. Built-in method arguments are read as strings
 
@@ -1733,7 +1745,7 @@ The r13934 oracle delivers the pending handler in both INTERPRET examples, at th
 
 ## 192. Withdrawn
 
-All three examples transfer the handler’s condition on r13934. The separate RETURN witness in #1359 also reaches the enclosing CATCH. See the [rule](r:instr.catch.handler.error.transfer).
+All three examples transfer the handler's condition on r13934. The separate RETURN witness in #1359 also reaches the enclosing CATCH. See the [rule](r:instr.catch.handler.error.transfer).
 
 ## 193. A host's HALT at a CALL trap's internal routine inside a CATCH HALT block
 
@@ -1750,9 +1762,9 @@ CATCH clause ([rule](r:cond.halt.deviation.193)). Ruled by the owner on
 
 After FINALLY and the first NOVALUE label clause, both interpreters deliver the queued handler and end with its untrapped 41.1. See the [rule](r:instr.finally.handler.after.novalue).
 
-## 195. A SYNTAX condition answered again at EXIT after a CALL trap was left delayed
+## 195. Withdrawn
 
-An earlier pin answered a trapped SYNTAX condition a second time at EXIT after a CALL trap was left delayed. On r13934 the example ends with the handler’s 41.1 before it can reach EXIT. It establishes the [handler-error rule](r:cond.traps.handler.error.exit), but does not exercise the historical second delivery. The owner’s original rule was to take each condition once ([rule](r:cond.traps.deviation.195), 2026-12-04).
+On r13934 the documented EXIT example takes SYNTAX once. The historical delayed-handler example ends earlier with 41.1. See the [rule](r:cond.traps.syntax.once).
 
 ## 196. A missing SIGNAL trap label in a block whose CATCH clause takes SYNTAX 16.1
 
@@ -1796,14 +1808,16 @@ activation ends first. Where the text ends with an EXIT, both drop it
 
 On handler EXIT both interpreters discard the remaining old queue in every activation and run the FINALLY they owe. The ERROR handler supplies exit 6 in the stacked-handler example. See the [rule](r:instr.finally.handler.exit.queue).
 
-## 201. Where a CALL trap handler's RAISE of SYNTAX is taken
+## 201. Where a condition a CALL trap's handler raises is taken
 
 A SYNTAX that a RAISE with EXIT raises in a `CALL ON` handler, or in a routine
 it calls, and that no trap of the handler's own takes (one it inherits counts),
 reaches the clause that owed the handler, so the unit's `SIGNAL ON SYNTAX` trap
 takes it before the unit's next clause runs. ooRexx runs that next clause first
-and reports its line in `SIGL` ([rule](r:instr.raise.deviation.201)). Ruled by
-the owner on 2026-12-04.
+and reports its line in `SIGL` ([rule](r:instr.raise.deviation.201)). The same
+holds for any condition that a RAISE with RETURN raises in a `CALL ON` handler
+and that a `SIGNAL ON` trap of the unit takes. Ruled by the owner on 2026-12-04,
+and widened to the conditions a RAISE with RETURN raises on 2026-12-11 (#1361).
 
 ## 202. The clause a close error names after the code ran off its end
 
@@ -1845,38 +1859,57 @@ another interpreter instance on 2026-12-08 (#1448).
 
 The r13934 oracle reports error 4.1 at the prompt and reads the next line with a CATCH around the paused clause. The FINALLY-only block is covered by Deviation 151. See the [rule](r:env.debugging.input.raise.catch).
 
-## 206. A TimeSpan or DateTime method run on another object or in another scope
+## 206. A library method that uses its object's state, run in another scope
 
-A method of an instance of `TimeSpan` or `DateTime` that `define`,
-`setMethod`, `enhanced` or `run` gives to an object, and that is run there,
-raises `SYNTAX 98.907` before it does anything else where the object is no
-instance of the class or the method runs in a scope other than the class's
-own. ooRexx reads the object as a span or a date, and its methods raise errors
-of several kinds or answer with no error
-([rule](r:class.timespan.deviation.206),
-[rule](r:class.datetime.deviation.206)). Ruled by the owner on 2026-12-08
-(#1401, #1432 and #1433).
+An instance method of a class that the interpreter's library writes in Rexx
+(`File`, `Stream`, `RexxQueue`, `TimeSpan`, `DateTime` and the others), and that
+uses its object's state, raises `SYNTAX 98.907` before it does anything else
+where `define`, `setMethod`, `enhanced` or `run` gave it to an object that is
+not an instance of the class or of a subclass. On an instance of the class or of
+a subclass it runs in the class's scope and answers as the class does. A method
+uses its object's state where it reads or writes one of the object's variables,
+as an attribute and a method that exposes a variable do, or where it is native
+code that reads the state the class keeps for its receiver; a method that uses
+none runs wherever it is given. ooRexx runs such a method on an object of
+another class with the variables of the scope it runs in: it answers the name of
+a variable, raises an error of another kind from inside the class, or works on
+whatever that scope holds. On an instance of the class or of a subclass, ooRexx
+answers as the class does for some of the methods, such as `File`'s `name`,
+`isDirectory` and `parent`, and runs others as on an object of another class,
+such as `File`'s `path`, `Stream`'s `qualify` and the methods of the classes
+that ooRexx itself writes in Rexx, such as `CircularQueue`'s `size` and
+`DateTime`'s `year` ([rule](r:class.object.deviation.206)). Ruled by the owner
+on 2026-12-08 for `TimeSpan` and `DateTime` (#1401, #1432 and #1433), widened to
+every Rexx-written library method that uses its object's state on 2026-12-09
+(#1436), and narrowed on 2026-12-10 (#1436) so a method borrowed onto an
+instance of its class or a subclass runs in the class's scope.
 
-## 207. TRACE and ADDRESS after INTERPRET text that a condition ends
+## 207. Withdrawn
 
-Earlier pins restored the previous TRACE and ADDRESS settings on some transfers out of INTERPRET. The CATCH, FINALLY and SIGNAL paths in the [executable example](r:instr.interpret.settings.trap) all preserve the documented settings on r13934. The owner’s ruling also covers EXIT and explicit RAISE SYNTAX ([rule](r:instr.interpret.deviation.207), #1389).
+The recorded r13934 examples preserve TRACE and ADDRESS when control leaves interpreted text. See the [rule](r:instr.interpret.settings.transfer).
 
-## 208. CommandHandler~register and a handler's `==`
+## 208. CommandHandler~register, deregister and a handler's `==`
 
-`CommandHandler~register` tells a `.nil` handler apart by its identity and
-sends the handler no `==`. ooRexx sends the handler `==` with `.nil` first, so
-an override sees the comparison, and a handler whose `==` answers true is
-refused with `SYNTAX 93.903`
+`CommandHandler~register` and `deregister` tell a `.nil` handler apart by its
+identity and send the handler no `==`. ooRexx sends the handler `==` with `.nil`
+first, so an override sees the comparison: `register` refuses a handler whose
+`==` answers true with `SYNTAX 93.903`, and `deregister` takes such a handler
+off and then raises `SYNTAX 98.956`
 ([rule](r:class.commandhandler.deviation.208)). Ruled by the owner on
-2026-12-09 (#1457).
+2026-12-09 (#1457), and for `deregister` on 2026-12-11 (#1510).
 
-## 209. A separate CALL handler raises HALT or USER from FINALLY
+## 209. SIGNAL timing and SIGL when a separate CALL handler raises a condition
 
 When the handler raises HALT or USER, correxxt takes the enclosing SIGNAL
 trap before the next instruction, just as it does for a plain routine call.
 For a handler first queued inside FINALLY, ooRexx r13929 and r13934 run one
 more FINALLY instruction first and report its line in SIGL
 ([rule](r:instr.finally.deviation.209)). Ruled by the owner on 2026-12-11.
+
+When an already-queued handler runs after the first executable clause at a
+SIGNAL label and raises HALT, correxxt reports the completed clause in SIGL.
+On r13934 SIGL names the next clause. The control gives 11 on correxxt and
+12 on r13934 both with and without an intervening FINALLY.
 
 ## 210. A DateTime period boundary outside the range
 
@@ -1904,3 +1937,29 @@ for any other number outside 0 to 7. ooRexx takes a negative whole number and
 starts the week on the day it names modulo 7, while it refuses 8 and over
 ([rule](r:class.datetime.deviation.212)). Ruled by the owner on 2026-12-11
 (#1456).
+
+## 213. An array read from a VariableReference
+
+Where an array is read from a `VariableReference`, it is read from the value of
+the variable: `DO OVER` a reference iterates the items of the array the variable
+holds, and `Method~new`, `Routine~new` and `sendWith` read their source or
+arguments from it. ooRexx raises `SYNTAX 98.913` for `DO OVER`, `SYNTAX 93.961`
+for `Method~new` and `Routine~new`, and `SYNTAX 88.913` for `sendWith`
+([rule](r:class.variablereference.deviation.213)).
+Ruled by the owner on 2026-12-11 (#1097).
+
+## 215. An InetAddress keeps its value after a refused assignment
+
+An assignment to an attribute of an `InetAddress` from the `socket.cls` package
+that raises a condition leaves the attribute as it was. ooRexx stores the
+refused value before it raises the condition
+([rule](r:rxsock.socket.deviation.215)). Found in the review of #1532 and
+ruled by the owner on 2026-12-11 (#1557).
+
+## 216. An SMTP session's error number starts as the null string
+
+`smtperrno` of an `smtp` session from the `smtp.cls` package is the null string
+until a command has been answered, as the rxsock book says. ooRexx leaves the
+attribute unset, so that it answers its own name
+([rule](r:rxsock.smtp.deviation.216)). Ruled by the owner on 2026-12-11
+(#1550).

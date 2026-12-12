@@ -64,7 +64,9 @@ The message runs at that activity's next clause boundary, or during its wait or
 its call into a native library that is not built in, and the activity goes on
 only once the message has finished. A message that arrives while another runs is
 held until that one returns, waits or calls into such a library, the earliest
-first. One that arrives while another waits runs on top of it, and the earlier
+first, and so is a call back into the interpreter that a routine of such a
+library makes then, among the messages in the order they arrive. One that
+arrives while another waits runs on top of it, and the earlier
 goes on only once the later has finished. A message the thread sends with
 `SendMessage` or one of its variants, whose method needs at its entry a guard
 lock a stopped activity holds, waits for it as in ooRexx, is sent again in the
@@ -374,7 +376,10 @@ its own, as [the scope of the setting](r:bif.trace.scope) says. A `::ROUTINE`
 reached by a request to turn tracing on at its first clause announces its
 entry, even if that clause returns. It announces its exit if the setting
 still traces labels when it leaves. Turned off, every activity runs on
-untraced from its next clause. An [attached
+untraced from its next clause. A request that native code makes through the
+thread context of the call it runs in, `SetThreadTrace`, takes effect from
+the clause after the one that made the call, which ends under the setting it
+started with. An [attached
 thread](r:native.threads.attach) whose activity runs no message when the trace
 is turned on or off is not reached: the next message it sends runs with its
 method's own setting. A request made after the interpreter has ended does

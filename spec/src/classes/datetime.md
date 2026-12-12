@@ -1081,8 +1081,8 @@ Sunday is 7, and 0 also names Sunday. A word names a day by its first three
 characters, which must be the first three letters of the day's English name in
 any case, so `mon`, `Monday` and `MONXYZ` each name Monday but ` mon` names no
 day, and an omitted weekday is Monday. Locale, in any case, selects the host's
-first weekday. Any other first weekday, a negative
-number included, raises `SYNTAX 88.916`
+first weekday. Any other first weekday, a negative number included, raises
+`SYNTAX 88.916`
 ([Deviation 212](r:class.datetime.deviation.212)).
 `setStartOfWeek` answers the first weekday it sets: a number as given, or the
 number of the named day or of the host's first weekday.
@@ -1133,6 +1133,41 @@ end
 2026-12-09T10:30:00.000000 2026-12-09T10:30:59.999999
 40.920
 40.920
+88.916
+```
+
+> A numeric weekday accepted as whole is stored at the setter's precision.
+> The setter returns the supplied value. Class scope gives new instances the
+> same rounded weekday.
+
+```rexx
+d = .datetime~new(2026, 12, 9)
+do start over .array~of(7.000000001, 7.0000000001, 6.9999999999, 1.000000001, -
+    4.0000000004, 5.00000000000000000001, 4)
+  say d~setStartOfWeek(start) d~startOf('week')~standardDate d~endOf('week')~standardDate
+end
+say d~setStartOfWeek(4, 'Class')
+say d~setStartOfWeek(1.000000001, 'Class')
+e = .datetime~new(2026, 12, 9)
+say e~startOf('week')~standardDate e~endOf('week')~standardDate
+do
+  d~setStartOfWeek(-1.5)
+catch syntax
+  say condition('o')~code
+end
+```
+
+```output
+7.000000001 20261206 20261212
+7.0000000001 20261206 20261212
+6.9999999999 20261206 20261212
+1.000000001 20261207 20261213
+4.0000000004 20261203 20261209
+5.00000000000000000001 20261204 20261210
+4 20261203 20261209
+4
+1.000000001
+20261207 20261213
 88.916
 ```
 
@@ -2901,15 +2936,22 @@ say condition('O')~code (d~isoDate d~offset == before) d~isoDate
 ```
 
 r[class.datetime.deviation.206]
-A method of an instance of `DateTime`, given to an object by `define`,
-`setMethod`, `enhanced` or `run` and run there, raises `SYNTAX 98.907` before
-it does anything else, at the clause that sent the message, where the object
-is no `DateTime` or the method runs in a scope other than that of `DateTime`
-([Deviation 206](../deviations.md)), as [the `TimeSpan`
-rule](r:class.timespan.deviation.206) says of a span. An instance of a
-subclass of `DateTime` is a `DateTime`, and the methods of the class itself,
-such as `fromBaseDate`, are not checked. ooRexx raises `SYNTAX 40.19` for both
-borrowed methods of the example.
+A method of an instance of `DateTime` that uses the date's state, given by
+`define`, `setMethod`, `enhanced` or `run` to an object that is not a `DateTime`
+and run there, raises `SYNTAX 98.907` before it does anything else, at the
+clause that sent the message, as [the rule for the library's
+classes](r:class.object.deviation.206) and [the `TimeSpan`
+rule](r:class.timespan.deviation.206) say ([Deviation 206](../deviations.md)).
+Every instance method of the class uses it but `dayMicroseconds`, `daysInMonth`,
+`daysInYear`, `isLeapYear`, `makeString`, `ordinalDate`, `string`, `timeOfDay`,
+`toLocalTime`, `toUtcTime`, `weekNumberDate`, `weekNumberYear` and
+`weeksInYear`, which only send messages to the receiver and so run wherever they
+are given, as in ooRexx; the last lines of the example show `string`. An
+instance of a subclass of `DateTime` is a `DateTime`, and a method given to it
+runs in the scope of `DateTime`, as the borrowed `hours` of the example does,
+and the methods of the class itself, such as `fromBaseDate`, are not checked.
+ooRexx raises `SYNTAX 40.19` for the borrowed `year` and `hours` of the example,
+and answers as shown for `string`.
 
 ```rexx
 p = .w~new
@@ -2920,6 +2962,10 @@ call show 'd~hours'
 call show 'd~tally'
 d~borrow('H', .datetime~method('HOURS'))
 call show 'd~h'
+d~borrow('S', .datetime~method('STRING'))
+call show 'd~s'
+p~borrow('S', .datetime~method('STRING'))
+call show 'p~s'
 exit
 show:
   signal on syntax name failed
@@ -2941,7 +2987,9 @@ failed: say '=>' condition('o')~code
 => 98.907
 5
 tally 2020
-=> 98.907
+5
+2020-03-04T05:06:07.000000
+=> 97.1
 ```
 
 r[class.datetime.deviation.183]
