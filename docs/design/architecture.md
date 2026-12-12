@@ -152,7 +152,9 @@ table, not guessed.
   the baton requests it, or is delegated to the holder.
 * **Pinning.** An activity with Rust frames between the scheduler and its driver (a native
   re-entry, a sort comparator, a trap handler, `INTERPRET`) is pinned and waits on a nested
-  scheduler on its own stack. A wait that inverts that nesting is refused loudly.
+  scheduler on its own stack. A wait that inverts that nesting is refused loudly until an external
+  native library has loaded or an outside host runs the program; after that it goes on, as
+  **Waits nothing can end** says.
 * **External calls give up the baton.** Outside the simulation mode, a call into an external
   library, or a classic handler, that runs on its activity's thread runs with the baton vacated. The
   first thread that calls back from elsewhere meanwhile starts a pool thread, which runs the
@@ -185,7 +187,9 @@ table, not guessed.
   FIFO guard waiters. A timer thread sets the slice bit every 24 ms; the switch happens at the next
   clause boundary. HALT, trace toggles and raises from elsewhere set request bits that the target
   applies at its next clause boundary; nobody touches another activity's frames.
-* **Signals.** SIGINT, SIGTERM and SIGHUP handlers are installed where none is set. A handler sets
+* **Signals.** SIGINT and SIGTERM handlers are installed where the action is the default or
+  ignored, as ooRexx does, and SIGHUP's only where it is the default; none replaces a handler that
+  is set. A handler sets
   an atomic and writes a byte to a self-pipe; the timer thread turns that into HALT in every live
   interpreter.
 * **Rexx semantics.** Guard locks per object and scope, FIFO, with deadlock detection raising
@@ -242,16 +246,16 @@ under a seed are reported, never gating.
 
 ## Hosts
 
-correxxt builds for Linux and macOS; Linux is the reference host, and the specification states
-its behaviour. Windows is not supported yet (#215), and neither are the BSDs: `host.rs` refuses
-to compile for any other target.
+correxxt builds for Linux, macOS and Windows; Linux is the reference host, and the specification
+states its behaviour. The BSDs are not supported: `host.rs` refuses to compile for any target
+but Linux and Apple's systems, and on Windows `lib.rs` builds `host_windows.rs` in its place.
 
 * Code that differs by host sits behind one function per concern, with an implementation per
   host chosen by `cfg`, so a new host adds implementations and no caller changes. The
-  interpreter's are in `correxxt/src/host.rs`: watching a child's end, `SIGPIPE` on sends,
-  the mode of an accepted socket, which descriptors `select` looks at, whether a `FIONREAD`
-  count is trusted, close-on-exec descriptors and the start of child processes, `mode_t` and
-  `access` widths, and dropping supplementary groups. The raw calls some hosts need there sit in
+  interpreter's are in `correxxt/src/host.rs` (Windows's in `correxxt/src/host_windows.rs`):
+  watching a child's end, `SIGPIPE` on sends, the mode of an accepted socket, which descriptors
+  `select` looks at, whether a `FIONREAD` count is trusted, close-on-exec descriptors and the
+  start of child processes, `mode_t` and `access` widths, and dropping supplementary groups. The raw calls some hosts need there sit in
   the granted module `correxxt/src/host/sys.rs`. The C API's library names, which build
   scripts and the libraries read alike, are in `src/names/src/lib.rs`, and the
   build scripts' linker and loader differences in `scripts/api-flags.sh`. Smaller differences

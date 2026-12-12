@@ -168,11 +168,10 @@ From the repository root, under the memory cap:
   nothing of `third_party/`. The profile's `default-filter` in `.config/nextest.toml` holds
   the upstream tier out, and the comments above the profile give each entry's tier and the path it
   needs. A test that needs `third_party/` fails loudly when the tree is absent and does not skip
-  itself; the filter keeps it out of this profile. Two tests that compare against the oracle only
-  in gate mode, `an_unreadable_console_is_end_of_input` and
-  `a_program_that_never_finishes_reddens_at_the_deadline_instead_of_hanging`, print `*** SKIPPED`
-  and return when their gate variable is unset; `.config/nextest.toml` records them as the
-  exception. A new test that reads the submodule or runs the
+  itself; the filter keeps it out of this profile. The tests that compare against the oracle only
+  in gate mode, those of `input_oracle.rs`, `oracle_deadline.rs` and `parse_version_oracle.rs`,
+  print `*** SKIPPED` and return when `REXX_CORPUS_GATE` is unset, and stay in the profile, as the
+  comment above its filter in `.config/nextest.toml` says. A new test that reads the submodule or runs the
   oracle is added to the filter with its tier and reason. The `build` CI job checks every name in
   the filter against the test archive (`scripts/check_standalone_filter.py`), so a renamed
   test cannot leave the filter unnoticed. The `build`, `shard`, `doctest`, `clippy` and `jit` CI
@@ -184,8 +183,9 @@ From the repository root, under the memory cap:
   checkout with the submodule and the oracle build. The `msrv-standalone` job builds every target,
   runs this profile's unit tests (`--lib`) and the doc tests on the toolchain `rust-version`
   declares, on a checkout with no submodule.
-* The `i686` CI job builds every target and runs the `standalone` profile with Rust's i686 Linux
-  toolchain as the host, so 32-bit x86 is built and tested on every pull request. To run it
+* The `i686` CI job builds every target with Rust's i686 Linux toolchain as the host and runs the
+  `standalone` profile with it: on a pull request the unit tests and the native API and
+  integration binaries its filter names, and on `main` and by hand the whole profile. To run it
   locally on x86-64 Linux, install the 32-bit C and C++ libraries and zlib (`gcc-multilib`,
   `g++-multilib`, `zlib1g:i386`) and the toolchain (`rustup toolchain install
   stable-i686-unknown-linux-gnu --force-non-host`), then, from the repository root, run

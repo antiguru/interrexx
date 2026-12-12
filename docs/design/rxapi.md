@@ -98,7 +98,7 @@ past 256 MiB of images returns 1. Load with a name list loads only those names.
 
 ## Wire protocol
 
-A Unix stream socket. A connection opens with `hello` and `welcome`, carrying the protocol version.
+A Unix stream socket, or on Windows a local named pipe per account. A connection opens with `hello` and `welcome`, carrying the protocol version.
 After that each direction carries frames: an 8-byte length, an 8-byte call number, and a body
 encoding one request or one reply, little-endian and length-prefixed. The vocabulary is the
 `Request` and `Reply` enums in `src/rxapi/src/message.rs`.
