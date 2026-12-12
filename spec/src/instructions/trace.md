@@ -1391,6 +1391,54 @@ C got mutex
 c ok
 ```
 
+r[instr.trace.delivery.mutex.release]
+A destination that releases such a semaphore without acquiring it releases it
+for the traced code, which then no longer holds it: another activity can take
+it, and the traced code's end does not release it again. In the example A's
+destination releases the semaphore, C acquires it, and A ends while C holds it.
+
+```rexx
+.local~m = .mutexsemaphore~new
+.local~traced = .eventsemaphore~new
+.local~held = .eventsemaphore~new
+.local~go = .eventsemaphore~new
+a = .a~new~start('run')
+.traced~wait
+c = .c~new~start('run')
+say 'a' a~result
+say 'main acquire(0)' .m~acquire(0)
+.go~post
+say 'c' c~result
+::class a
+::method run
+  .m~acquire
+  .traceoutput~destination(.sink~new)
+  trace r
+  x = 1
+  trace off
+  .traceoutput~destination(.output)
+  .traced~post
+  .held~wait
+  return 'ended'
+::class c
+::method run
+  say 'c acquire' .m~acquire(0)
+  .held~post
+  .go~wait
+  return 'release' .m~release
+::class sink
+::method lineout
+  .m~release
+  return 0
+```
+
+```output
+c acquire 1
+a ended
+main acquire(0) 0
+c release 1
+```
+
 r[instr.trace.delivery.context]
 While the destination runs, the code that wrote the line is still active. The
 frames of `.CONTEXT~STACKFRAMES` in the destination are the destination's own
