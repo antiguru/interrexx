@@ -167,7 +167,11 @@ impl Interp {
         // package route, whichever clause the `TRACE` is.
         let trace_clause = self.save_clause_state();
         let entered = self.enter_first_clause();
-        self.trace_invocation_entry();
+        // A `>I>` the destination refused owes no `<I<` on this route, where
+        // it does on the `TRACE` function's and the package's, as on ooRexx.
+        if self.trace_invocation_entry() {
+            self.activation_mut().trace_entry = TraceEntry::Spent;
+        }
         if entered {
             self.restore_clause_state(trace_clause);
         }
@@ -197,26 +201,27 @@ impl Interp {
 
     /// `>I>` while the activation can still announce its entry and its
     /// setting traces labels, including a queued external announcement.
-    pub(crate) fn trace_invocation_entry(&mut self) {
+    /// Answers whether the destination refused the line.
+    pub(crate) fn trace_invocation_entry(&mut self) -> bool {
         let entry = self.activation().trace_entry;
         if !entry.may_announce() && entry != TraceEntry::External {
-            return;
+            return false;
         }
         let Some(subject) = self.invocation_subject() else {
-            return;
+            return false;
         };
         if !self.traced_mode().labels {
-            return;
+            return false;
         }
         self.activation_mut().trace_entry = TraceEntry::Done;
         self.activation_mut().debug.source_traced = true;
         if self.entry_traced_before_retry() {
-            return;
+            return false;
         }
         let package = self
             .program_display_name(self.activation().program_id)
             .to_vec();
-        self.trace_invocation(">I>", &subject, &package);
+        self.trace_invocation(">I>", &subject, &package)
     }
 
     /// `>I>` for a body whose package's `::OPTIONS TRACE` put a
