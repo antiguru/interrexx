@@ -177,7 +177,7 @@
 <pre><code>DO ... [CATCH [name =] condition [code] [, condition [code]]... [instructions]]... [FINALLY ...] END [name]
 </code></pre>
 <p class="references">rexxref: CATCH and FINALLY Blocks &gt; CATCH Clauses</p>
-<p class="deviations">Deviations: D192, D196, D197</p>
+<p class="deviations">Deviations: D196, D197</p>
 <p>CATCH is a clause at the end of a DO, LOOP or SELECT block. It names the
 conditions it catches, and the instructions that follow it, up to the next
 CATCH, the FINALLY or the END of the block, form its clause. While the block
@@ -1256,7 +1256,7 @@ P11
     17 *-* exit
 </code></pre>
 <h2 id="deviations"><a class="header" href="#deviations">Deviations</a></h2>
-<div class="rule" id="r-instr.catch.deviation.192"><a href="#r-instr.catch.deviation.192">[instr.catch.deviation.192]</a></div>
+<div class="rule" id="r-instr.catch.handler.error.transfer"><a href="#r-instr.catch.handler.error.transfer">[instr.catch.handler.error.transfer]</a></div>
 <p>An error that a <code>CALL ON</code> handler raises and does not take itself, where a
 block with a CATCH clause encloses the clause that owed the handler, goes on as
 <a href="#r-instr.catch.handlers">the rules</a> say: past a CATCH clause that is starting,
@@ -1266,16 +1266,7 @@ it, or to a <code>SIGNAL ON</code> trap in place of the clause's own condition
 raises nothing, the handler runs as the clause ends, inside the block, and a
 CATCH clause around the clause, the block's own or one further out, takes the
 error (<a href="#r-instr.catch.covers"><code>r[instr.catch.covers]</code></a>).
-In cases like the three below, ooRexx drops it: the handler ends at the error,
-and the program goes on with the clause's own condition, or with the next
-clause, as if the handler had returned. It prints <code>h 4</code>, <code>inner 42.3</code>, <code>fin</code>
-and <code>done</code> for the first, <code>syntax 4 42 42.3</code> for the second, and <code>h 3</code> and
-<code>done</code> for the third (<a href="../deviations.html">Deviation 192</a>). The same holds for a
-condition that the handler raises with a RAISE with RETURN, such as a <code>USER</code>
-condition, where a CATCH clause for it encloses the clause that owed the
-handler: the CATCH clause takes it. ooRexx drops it there too, even where a
-<code>CALL ON</code> trap for it is also set, and for the fourth example prints <code>h1 3</code>,
-<code>in block</code> and <code>after</code>.</p>
+A USER condition raised with RETURN by that handler is likewise taken by an enclosing matching CATCH.</p>
 <pre><code class="language-rexx">call on notready
 do
   do
@@ -1313,8 +1304,9 @@ syntax: say 'syntax' sigl rc condition('o')~code; exit
 ::routine h
   raise halt
 </code></pre>
-<pre><code class="language-output">syntax 4 4 4.1
+<pre><code class="language-output rc=252">syntax 4 42 42.3
 </code></pre>
+<p class="example-status">Exit code 252.</p>
 <pre><code class="language-rexx">call on notready
 do
   x = linein('no-such-file.txt')
@@ -1356,10 +1348,7 @@ after
 raises <code>SYNTAX 16.1</code> (<a href="../conditions/traps.html#r-cond.traps.signal.label"><code>r[cond.traps.signal.label]</code></a>),
 whether or not the clause is in a block with a CATCH clause that would take
 it: the error is raised where the condition is answered, not in the block, so
-the CATCH clause doesn't take it (<a href="../deviations.html">Deviation 196</a>). Where a
-CATCH clause of a block around the clause would take <code>SYNTAX 16.1</code>, ooRexx
-drops the error, whichever condition met the trap: it goes on with the next
-clause, and here prints <code>next</code>, <code>fin</code> and <code>after</code>, with exit code 0.</p>
+the CATCH clause doesn't take it (<a href="../deviations.html">Deviation 196</a>). On r13934 the enclosing CATCH takes 16.1; the example prints <code>caught</code>, <code>fin</code>, and <code>after</code> and exits 0.</p>
 <pre><code class="language-rexx">signal on novalue name nolab
 do
   y = zz

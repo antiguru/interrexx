@@ -7139,7 +7139,7 @@ call on error lbl =&gt; 25.914
 <pre><code>DO ... [CATCH [name =] condition [code] [, condition [code]]... [instructions]]... [FINALLY ...] END [name]
 </code></pre>
 <p class="references">rexxref: CATCH and FINALLY Blocks &gt; CATCH Clauses</p>
-<p class="deviations">Deviations: D192, D196, D197</p>
+<p class="deviations">Deviations: D196, D197</p>
 <p>CATCH is a clause at the end of a DO, LOOP or SELECT block. It names the
 conditions it catches, and the instructions that follow it, up to the next
 CATCH, the FINALLY or the END of the block, form its clause. While the block
@@ -8218,7 +8218,7 @@ P11
     17 *-* exit
 </code></pre>
 <h2 id="deviations-4"><a class="header" href="#deviations-4">Deviations</a></h2>
-<div class="rule" id="r-instr.catch.deviation.192"><a href="instructions/catch.html#r-instr.catch.deviation.192">[instr.catch.deviation.192]</a></div>
+<div class="rule" id="r-instr.catch.handler.error.transfer"><a href="instructions/catch.html#r-instr.catch.handler.error.transfer">[instr.catch.handler.error.transfer]</a></div>
 <p>An error that a <code>CALL ON</code> handler raises and does not take itself, where a
 block with a CATCH clause encloses the clause that owed the handler, goes on as
 <a href="instructions/catch.html#r-instr.catch.handlers">the rules</a> say: past a CATCH clause that is starting,
@@ -8228,16 +8228,7 @@ it, or to a <code>SIGNAL ON</code> trap in place of the clause's own condition
 raises nothing, the handler runs as the clause ends, inside the block, and a
 CATCH clause around the clause, the block's own or one further out, takes the
 error (<a href="instructions/catch.html#r-instr.catch.covers"><code>r[instr.catch.covers]</code></a>).
-In cases like the three below, ooRexx drops it: the handler ends at the error,
-and the program goes on with the clause's own condition, or with the next
-clause, as if the handler had returned. It prints <code>h 4</code>, <code>inner 42.3</code>, <code>fin</code>
-and <code>done</code> for the first, <code>syntax 4 42 42.3</code> for the second, and <code>h 3</code> and
-<code>done</code> for the third (<a href="instructions/../deviations.html">Deviation 192</a>). The same holds for a
-condition that the handler raises with a RAISE with RETURN, such as a <code>USER</code>
-condition, where a CATCH clause for it encloses the clause that owed the
-handler: the CATCH clause takes it. ooRexx drops it there too, even where a
-<code>CALL ON</code> trap for it is also set, and for the fourth example prints <code>h1 3</code>,
-<code>in block</code> and <code>after</code>.</p>
+A USER condition raised with RETURN by that handler is likewise taken by an enclosing matching CATCH.</p>
 <pre><code class="language-rexx">call on notready
 do
   do
@@ -8275,8 +8266,9 @@ syntax: say 'syntax' sigl rc condition('o')~code; exit
 ::routine h
   raise halt
 </code></pre>
-<pre><code class="language-output">syntax 4 4 4.1
+<pre><code class="language-output rc=252">syntax 4 42 42.3
 </code></pre>
+<p class="example-status">Exit code 252.</p>
 <pre><code class="language-rexx">call on notready
 do
   x = linein('no-such-file.txt')
@@ -8318,10 +8310,7 @@ after
 raises <code>SYNTAX 16.1</code> (<a href="instructions/../conditions/traps.html#r-cond.traps.signal.label"><code>r[cond.traps.signal.label]</code></a>),
 whether or not the clause is in a block with a CATCH clause that would take
 it: the error is raised where the condition is answered, not in the block, so
-the CATCH clause doesn't take it (<a href="instructions/../deviations.html">Deviation 196</a>). Where a
-CATCH clause of a block around the clause would take <code>SYNTAX 16.1</code>, ooRexx
-drops the error, whichever condition met the trap: it goes on with the next
-clause, and here prints <code>next</code>, <code>fin</code> and <code>after</code>, with exit code 0.</p>
+the CATCH clause doesn't take it (<a href="instructions/../deviations.html">Deviation 196</a>). On r13934 the enclosing CATCH takes 16.1; the example prints <code>caught</code>, <code>fin</code>, and <code>after</code> and exits 0.</p>
 <pre><code class="language-rexx">signal on novalue name nolab
 do
   y = zz
@@ -10852,7 +10841,7 @@ VAR
 <pre><code>DO ... [CATCH ...]... [FINALLY [instructions]] END [name]
 </code></pre>
 <p class="references">rexxref: CATCH and FINALLY Blocks &gt; FINALLY Clauses</p>
-<p class="deviations">Deviations: D187, D188, D194, D200</p>
+<p class="deviations">Deviations: D187, D188, D209</p>
 <p>FINALLY is a clause at the end of a DO, LOOP or SELECT block. The instructions
 that follow it, up to the END of the block, form the FINALLY clause of the
 block. Whenever control leaves the block, by any route, the clause runs first,
@@ -11249,30 +11238,11 @@ the method clause
 done
 </code></pre>
 <div class="rule" id="r-instr.finally.handlers"><a href="instructions/finally.html#r-instr.finally.handlers">[instr.finally.handlers]</a></div>
-<p>Where the clause that a condition leaves the block from also raised conditions
-that <code>CALL ON</code> traps took, their handlers run when the FINALLY clause starts,
-before its first instruction, in the order the conditions were raised, as they
-would at the end of that clause. They are called from the FINALLY clause: an
-EXIT in one raises <code>SYNTAX 98.953</code> (<code>r[instr.finally.dynamic]</code>, <a href="instructions/../conditions/traps.html#r-cond.traps.deviation.190">Deviation
-190</a>), and a
-condition one raises replaces the one the block is left for. The traceback of
-such a condition that nothing takes ends with the clause the block is left
-from, as the handler's caller, at the indentation of the instructions of the
-FINALLY clause. A <code>SIGNAL ON</code> trap that takes the condition the block is left
-for is still <code>ON</code> while they run, as it is where the clause leaves no FINALLY
-clause (<code>r[cond.traps.signal.call]</code>): an internal routine starts with it <code>ON</code>,
-and a condition that one of them raises and does not take itself reaches it as
-one the FINALLY clause raised. The trap answers that condition, which ends the
-FINALLY clause before its first instruction, with <code>SIGL</code> the line of the
-clause the block is left from. The trap goes off once they have all returned,
-before the first instruction of the FINALLY clause
-(<code>r[instr.finally.replace]</code>). The second example's routine raises an error
-that the trap takes; in the third, the handler's own copy of the trap takes
-the handler's error, and the trap of the program the condition the block is
-left for, after the FINALLY clause has run. The trap that waits goes off as
-well where another trap takes a routine's condition: in the fourth example,
-<code>SIGNAL ON HALT</code> takes the routine's <code>HALT</code>, and the error at its label is not
-trapped.</p>
+<p>When a failing clause leaves a block with pending CALL handlers, the FINALLY
+clause is traced first. If a SIGNAL trap takes the condition, the pending
+handlers wait until the first executable clause at its label has run.
+Without a SIGNAL transfer the handlers run before the first FINALLY
+instruction. The failed clause is then the handler's caller in a traceback.</p>
 <pre><code class="language-rexx">call on notready
 do
   x = linein('no-such-file.txt') || (1/0)
@@ -11288,69 +11258,34 @@ notready:
 clause
 </code></pre>
 <p class="example-status">Exit code 214.</p>
-<pre><code class="language-rexx">call on notready name fromRoutine
-signal on syntax
-do
-  x = linein('no-such-file.txt') || (1/0)
-finally
-  say 'clause'
+<blockquote>
+<p>If the ERROR handler fails before any EXIT, FINALLY starts with an error
+pending. The NOTREADY handler's EXIT then raises 98.953 on both interpreters.</p>
+</blockquote>
+<pre><code class="language-rexx">do
+  call r
+catch syntax
+  say 'main caught' condition('o')~code
 end
 exit
-syntax:
-  say 'syntax' sigl rc condition('o')~code
-  exit
-::routine fromRoutine
-  say 'routine'
-  y = 1 + 'a'
-</code></pre>
-<pre><code class="language-output">routine
-syntax 4 41 41.1
-</code></pre>
-<pre><code class="language-rexx">call on notready
-signal on syntax
-do
-  x = linein('no-such-file.txt') || (1/0)
-finally
-  say 'clause'
-end
-exit
-syntax:
-  say 'syntax' sigl rc condition('o')~code
-  return
-notready:
-  say 'handler' sigl
-  y = 1 + 'a'
-  return
-</code></pre>
-<pre><code class="language-output">handler 4
-syntax 14 41 41.1
-clause
-syntax 4 42 42.3
-</code></pre>
-<pre><code class="language-rexx">call on notready name r
-signal on syntax
-signal on halt
-do
-  x = linein('no-such-file.txt') || (1/0)
-finally
-  say 'clause'
-end
-exit
-syntax:
-  say 'syntax' sigl rc
-  exit
-halt:
-  say 'halt' sigl condition('c')
-  say 'next' 1/0
-  exit
 ::routine r
-  say 'r'
-  raise halt
+address system
+call on notready name n
+call on error name e
+do
+  'exit 3' || left(linein('no-such-file.txt'), 0)
+  say 'not reached'
+finally
+  say 'fin'
+end
+return
+n: say 'n'; exit 5
+e: say 'e'; y = 1 + 'a'; return
 </code></pre>
-<pre><code class="language-output rc=214">r
-halt 5 HALT
+<pre><code class="language-output">e
+n
+main caught 98.953
 </code></pre>
-<p class="example-status">Exit code 214.</p>
 <div class="rule" id="r-instr.finally.replace"><a href="instructions/finally.html#r-instr.finally.replace">[instr.finally.replace]</a></div>
 <p>A condition raised in the clause, and not caught inside it, ends the clause:
 what was waiting is discarded, and the new condition goes on from the block
@@ -11544,6 +11479,27 @@ call raisesReturn =&gt; ok
 inner clause
 interpret "do; return; finally; say 'inner clause'; end" =&gt; 98.953
 </code></pre>
+<blockquote>
+<p>A NOTREADY handler queued inside FINALLY cannot leave it with EXIT. Its
+EXIT raises 98.953 before the second cleanup instruction can run.</p>
+</blockquote>
+<pre><code class="language-rexx">call on notready name n
+signal on syntax
+do
+  x = 1/0
+finally
+  say 'cleanup-1'
+  y = linein('no-such-file.txt')
+  say 'cleanup-2'
+end
+exit
+syntax: say 'syntax' sigl rc; exit
+n: say 'n'; exit 5
+</code></pre>
+<pre><code class="language-output rc=158">cleanup-1
+n
+</code></pre>
+<p class="example-status">Exit code 158.</p>
 <h2 id="tracing-1"><a class="header" href="#tracing-1">Tracing</a></h2>
 <div class="rule" id="r-instr.finally.trace"><a href="instructions/finally.html#r-instr.finally.trace">[instr.finally.trace]</a></div>
 <p>The FINALLY clause is traced once, when control reaches it, at the
@@ -11552,11 +11508,9 @@ the block is traced when the clause reaches it. A loop traces its END after
 each iteration and its header once more for the test that ends it, as without
 the clause, and then the FINALLY. In interactive tracing, the program does not
 pause after the FINALLY itself, only after the instructions of its clause.
-Where the clause the block is left from queued <code>CALL ON</code> handlers
-(<code>r[instr.finally.handlers]</code>), the FINALLY clause is traced before they run,
-unless a <code>SIGNAL ON</code> trap took the condition the block is left for: the
-handlers then run first, as at the end of any clause, and the FINALLY clause
-is traced after them, on the way to the trap's label.</p>
+The FINALLY clause is traced before pending handlers run. When a SIGNAL
+trap takes the condition, the first instruction is traced and executed
+before the handler runs (see <a href="instructions/finally.html#r-instr.finally.handlers">pending handlers</a>).</p>
 <pre><code class="language-rexx">.traceoutput~destination(.output)
 trace r
 loop i = 1 to 2
@@ -11621,41 +11575,6 @@ fin
 caught
     12 *-* end
     13 *-* exit
-</code></pre>
-<blockquote>
-<p>With a <code>SIGNAL ON SYNTAX</code> trap, the handler runs before the FINALLY clause
-is traced.</p>
-</blockquote>
-<pre><code class="language-rexx">.traceoutput~destination(.output)
-call on notready
-signal on syntax
-trace r
-do
-  x = linein('no-such-file.txt') || (1/0)
-finally
-  say 'fin'
-end
-exit
-syntax: say 'sig'; exit
-notready: say 'h'; return
-</code></pre>
-<pre><code class="language-output">     5 *-* do
-     6 *-*   x = linein('no-such-file.txt') || (1/0)
-    12 *-*     notready:
-    12 *-*     say 'h';
-       &gt;&gt;&gt;       "h"
-h
-    12 *-*     return
-     7 *-* finally
-     8 *-*   say 'fin'
-       &gt;&gt;&gt;     "fin"
-fin
-     9 *-* end
-    11 *-* syntax:
-    11 *-* say 'sig';
-       &gt;&gt;&gt;   "sig"
-sig
-    11 *-* exit
 </code></pre>
 <h2 id="deviations-9"><a class="header" href="#deviations-9">Deviations</a></h2>
 <div class="rule" id="r-instr.finally.deviation.187"><a href="instructions/finally.html#r-instr.finally.deviation.187">[instr.finally.deviation.187]</a></div>
@@ -11835,17 +11754,8 @@ body
 clause
      8 *-* end
 </code></pre>
-<div class="rule" id="r-instr.finally.deviation.194"><a href="instructions/finally.html#r-instr.finally.deviation.194">[instr.finally.deviation.194]</a></div>
-<p>A condition that a <code>CALL ON</code> handler run as a FINALLY clause starts raises,
-and that neither the handler nor the <code>SIGNAL ON</code> trap still on for the
-condition the block is left for takes, goes on as one the FINALLY clause
-raised (<a href="instructions/finally.html#r-instr.finally.handlers">the handlers rule</a>,
-<a href="instructions/../deviations.html">Deviation 194</a>): here nothing takes the handler's error, so
-it ends the program. ooRexx drops the error, whether the handler is a
-<code>::routine</code> or an internal routine: the handler ends at it, and the trap
-answers the condition the block is left for, with <code>SIGL</code> the line of the
-clause the block is left from. Where the clause leaves no FINALLY clause, both
-end the program with the error.</p>
+<div class="rule" id="r-instr.finally.handler.after.novalue"><a href="instructions/finally.html#r-instr.finally.handler.after.novalue">[instr.finally.handler.after.novalue]</a></div>
+<p>With a SIGNAL ON NOVALUE trap, a queued handler runs after FINALLY and the first clause at the NOVALUE label. Its untrapped error ends the activation.</p>
 <pre><code class="language-rexx">call on notready name r
 signal on novalue
 do
@@ -11859,33 +11769,18 @@ novalue: say 'novalue' sigl; exit
   say 'r'
   y = 1 + 'a'
 </code></pre>
-<pre><code class="language-output rc=215">r
+<pre><code class="language-output rc=215">clause
+novalue 4
+r
 </code></pre>
 <p class="example-status">Exit code 215.</p>
-<div class="rule" id="r-instr.finally.deviation.200"><a href="instructions/finally.html#r-instr.finally.deviation.200">[instr.finally.deviation.200]</a></div>
-<p>An EXIT in a <code>CALL ON</code> handler that a clause of the block owes leaves the
-block as an EXIT in the clause would, so the FINALLY clause runs, after the
-handlers still to be called for the clause where the program, <code>::ROUTINE</code> or
-method goes on to call them
-(<a href="instructions/../conditions/traps.html#r-cond.traps.call.exit"><code>r[cond.traps.call.exit]</code></a>), and the EXIT completes
-when it reaches its END, with the value of the last EXIT that ran: the first
-example below ends with code 6. Where one of those handlers raises an error
-that the activation does not take, the FINALLY clause runs before the error
-goes on to the caller, or ends the program in the main program,
-(<a href="instructions/../conditions/traps.html#r-cond.traps.call.exit.syntax"><code>r[cond.traps.call.exit.syntax]</code></a>), as the
-second example shows. Where no handler is still to be called, ooRexx does the
-same. Where one is, it calls the rest from the FINALLY clause as it starts, as
-for a condition that leaves the block
-(<a href="instructions/finally.html#r-instr.finally.handlers">the handlers rule</a>), so an EXIT in one raises
-<code>SYNTAX 98.953</code> and an error one raises ends the FINALLY clause before its
-first instruction: for the first example it prints <code>n</code> and <code>e</code> and ends with
-error 98.953, and for the second it prints <code>n</code>, <code>e</code> and <code>main caught 41.1</code>. In
-an internal routine, or where the whole block is in the text of an INTERPRET,
-the rest are not called, and the FINALLY clause runs before the EXIT ends the
-program, as the third and fourth examples show; ooRexx calls the rest there
-too, as the FINALLY clause starts, and ends with error 98.953
-(<a href="instructions/../deviations.html">Deviation 200</a>). Where the block is around the INTERPRET
-clause, the rest are not called and the FINALLY clause runs, on both.</p>
+<div class="rule" id="r-instr.finally.handler.exit.queue"><a href="instructions/finally.html#r-instr.finally.handler.exit.queue">[instr.finally.handler.exit.queue]</a></div>
+<p>When a CALL handler executes EXIT, the activation discards its remaining
+queued calls and runs its FINALLY. In the first example both ERROR and
+NOTREADY are queued. Classic condition priority selects ERROR first.
+Its handler <code>e</code> executes <code>EXIT 6</code>. The NOTREADY handler <code>n</code> never runs,
+so FINALLY prints <code>fin</code> and the program exits with 6. The same discard
+applies in separate routines, methods, internal routines, and INTERPRET.</p>
 <pre><code class="language-rexx">address system
 call on notready name n
 call on error name e
@@ -11900,8 +11795,7 @@ exit
 n: say 'n'; exit 5
 e: say 'e'; exit 6
 </code></pre>
-<pre><code class="language-output rc=6">n
-e
+<pre><code class="language-output rc=6">e
 fin
 </code></pre>
 <p class="example-status">Exit code 6.</p>
@@ -11922,13 +11816,11 @@ finally
   say 'fin'
 end
 return
-n: say 'n'; exit 5
-e: say 'e'; y = 1 + 'a'; return
+n: say 'n'; y = 1 + 'a'; return
+e: say 'e'; exit 5
 </code></pre>
-<pre><code class="language-output">n
-e
+<pre><code class="language-output">e
 fin
-main caught 41.1
 </code></pre>
 <pre><code class="language-rexx">call r
 say 'not reached'
@@ -11947,10 +11839,10 @@ r:
 n: say 'n'; exit 5
 e: say 'e'; exit 6
 </code></pre>
-<pre><code class="language-output rc=5">n
+<pre><code class="language-output rc=6">e
 fin
 </code></pre>
-<p class="example-status">Exit code 5.</p>
+<p class="example-status">Exit code 6.</p>
 <pre><code class="language-rexx">address system
 interpret "call on notready name n; call on error name e;",
   "do; 'exit 3' || left(linein('no-such-file.txt'), 0); say 'not reached';",
@@ -11960,10 +11852,104 @@ exit
 n: say 'n'; exit 5
 e: say 'e'; exit 6
 </code></pre>
-<pre><code class="language-output rc=5">n
+<pre><code class="language-output rc=6">e
 fin
 </code></pre>
-<p class="example-status">Exit code 5.</p>
+<p class="example-status">Exit code 6.</p>
+<blockquote>
+<p>The last EXIT result is also returned from a method after its FINALLY runs.</p>
+</blockquote>
+<pre><code class="language-rexx">say .worker~new~run
+exit
+::class worker
+::method run
+address system
+call on notready name n
+call on error name e
+do
+  'exit 3' || left(linein('no-such-file.txt'), 0)
+  say 'not reached'
+finally
+  say 'fin'
+end
+say 'after'
+exit
+n: say 'n'; exit 5
+e: say 'e'; exit 6
+</code></pre>
+<pre><code class="language-output">e
+fin
+6
+</code></pre>
+<div class="rule" id="r-instr.finally.deviation.209"><a href="instructions/finally.html#r-instr.finally.deviation.209">[instr.finally.deviation.209]</a></div>
+<p>When a pending CALL handler runs as a separate routine from a FINALLY clause
+and raises HALT or USER, an enclosing SIGNAL trap takes the new condition at
+once. Its SIGL names the clause that called the handler. When an already-queued
+handler runs between clauses and raises HALT, SIGL names the executable clause
+just completed, including when a SIGNAL label was reached through FINALLY. See <a href="instructions/../deviations.html">Deviation 209</a>.</p>
+<blockquote>
+<p>The NOTREADY call is first queued inside FINALLY. r13934 prints the second
+cleanup marker and reports SIGL 9.</p>
+</blockquote>
+<pre><code class="language-rexx">call on notready name pending
+signal on syntax name original
+signal on user test name fresh
+do
+ x=1/0
+finally
+ say 'cleanup-1'
+ x=linein('absent.file')
+ say 'cleanup-2'
+end
+exit 12
+original:
+ say 'original-first' condition('c') sigl
+ say 'original-second'
+ exit 13
+fresh:
+ say 'new-trap' condition('c') sigl
+ exit 14
+::routine pending
+ say 'handler' condition('c') sigl
+ raise user test
+</code></pre>
+<pre><code class="language-output rc=14">cleanup-1
+handler  SIGL
+new-trap USER TEST 8
+</code></pre>
+<p class="example-status">Exit code 14.</p>
+<blockquote>
+<p>A handler delivered after the first clause of the original SIGNAL label also
+attributes a fresh HALT to the clause just completed. Removing the protected
+block while preserving line numbers gives the same SIGL on each interpreter:
+11 on correxxt and 12 on r13934. Line 12 is the following EXIT.</p>
+</blockquote>
+<pre><code class="language-rexx">call on notready name r
+signal on syntax
+signal on halt
+do
+  x = linein('no-such-file.txt') || (1/0)
+finally
+  say 'clause'
+end
+exit
+syntax:
+  say 'syntax' sigl rc
+  exit
+halt:
+  say 'halt' sigl condition('c')
+  say 'next' 1/0
+  exit
+::routine r
+  say 'r'
+  raise halt
+</code></pre>
+<pre><code class="language-output rc=214">clause
+syntax 5 42
+r
+halt 11 HALT
+</code></pre>
+<p class="example-status">Exit code 214.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="forward"><a class="header" href="#forward">FORWARD</a></h1>
 <pre><code>FORWARD [TO expr] [MESSAGE expr] [ARGUMENTS expr | ARRAY (expr, ...)] [CLASS expr] [CONTINUE]
 </code></pre>
@@ -13145,7 +13131,7 @@ if 1; then: say 1 =&gt; 18.1
 <pre><code>INTERPRET expression
 </code></pre>
 <p class="references">ANSI: 6.3.2.62, 8.3.10; rexxref: Keyword Instructions &gt; INTERPRET</p>
-<p class="deviations">Deviations: D51, D66, D76, D191, D199, D207</p>
+<p class="deviations">Deviations: D51, D66, D76, D199</p>
 <p>INTERPRET evaluates an expression and runs the string that results as
 instructions, at the place where the INTERPRET stands. The instructions of the
 text are those of the clause's own routine, method or program: they read and
@@ -13623,16 +13609,14 @@ say c~code c~stackFrames~items f~type (f~name == .context~package~name)
 </code></pre>
 <pre><code class="language-output">16.1 1 PROGRAM 1
 </code></pre>
-<div class="rule" id="r-instr.interpret.deviation.191"><a href="instructions/interpret.html#r-instr.interpret.deviation.191">[instr.interpret.deviation.191]</a></div>
+<div class="rule" id="r-instr.interpret.pending.handlers"><a href="instructions/interpret.html#r-instr.interpret.pending.handlers">[instr.interpret.pending.handlers]</a></div>
 <p>A clause of the text of an INTERPRET that raises a condition a CATCH or
 FINALLY clause takes, and conditions that <code>CALL ON</code> traps took, owes the
 handlers of those traps as a clause written directly does: they run where the
 CATCH clause starts (<a href="instructions/catch.html#r-instr.catch.handlers"><code>r[instr.catch.handlers]</code></a>), or
 where the FINALLY clause starts that the block is left through
 (<a href="instructions/finally.html#r-instr.finally.handlers"><code>r[instr.finally.handlers]</code></a>), called from the
-INTERPRET clause, whose line <code>SIGL</code> has. ooRexx does not run them: in the
-first example it prints <code>caught</code> only, and in the second <code>fin</code> and <code>caught 42</code>
-(<a href="instructions/../deviations.html">Deviation 191</a>).</p>
+INTERPRET clause, whose line <code>SIGL</code> has.</p>
 <pre><code class="language-rexx">call on notready
 do
   interpret "x = linein('no-such-file.txt') || (1/0)"
@@ -13739,24 +13723,23 @@ h2:
 h2 3
 at lab 3
 </code></pre>
-<div class="rule" id="r-instr.interpret.deviation.207"><a href="instructions/interpret.html#r-instr.interpret.deviation.207">[instr.interpret.deviation.207]</a></div>
+<div class="rule" id="r-instr.interpret.settings.transfer"><a href="instructions/interpret.html#r-instr.interpret.settings.transfer">[instr.interpret.settings.transfer]</a></div>
 <p>A TRACE or ADDRESS setting that the text makes stays in force when a condition
 or an EXIT ends the text, as it does when the text ends in any other way (<a href="instructions/../builtins/trace.html#r-bif.trace.scope">the
 TRACE setting</a>, <a href="instructions/../builtins/address.html#r-bif.address.scope.interpret">the ADDRESS
 setting</a>). A CATCH or FINALLY clause that the
 end of the text runs in the code that holds the INTERPRET, the label that a
-<code>SIGNAL ON</code> trap goes to, and the code after them, run with that setting.
-ooRexx puts back the settings from before the INTERPRET in the CATCH and
-FINALLY clauses that the end of the text runs and in the code after a CATCH
-clause. Where a <code>SIGNAL ON</code> trap takes the condition, it keeps the text's
-settings at the trap and in the FINALLY clauses on the way to it, as correxxt
-does, unless the condition is a <code>SYNTAX</code> that a RAISE instruction raised. So
-ooRexx prints <code>catch N BAR</code>, <code>finally O BAR</code> and <code>trap O BAR</code>. The trapped
-conditions for which it keeps them were checked for <code>SYNTAX</code>, <code>NOVALUE</code>,
-<code>NOTREADY</code> and <code>LOSTDIGITS</code> that the language raised, <code>ERROR</code> and <code>FAILURE</code>
-that a command raised, the error 98.918 of a <code>RAISE PROPAGATE</code> with no caller,
-and a condition that THROW raised (<a href="instructions/../deviations.html">Deviation 207</a>). Both
-keep a NUMERIC setting that the text makes.</p>
+<code>SIGNAL ON</code> trap goes to, and the code after them, run with that setting.</p>
+<pre><code class="language-rexx">do
+  interpret "address foo; raise syntax 40.4"
+catch syntax
+  say address()
+end
+</code></pre>
+<pre><code class="language-output">FOO
+</code></pre>
+<div class="rule" id="r-instr.interpret.settings.trap"><a href="instructions/interpret.html#r-instr.interpret.settings.trap">[instr.interpret.settings.trap]</a></div>
+<p>The enclosing CATCH, FINALLY and SIGNAL clauses observe the settings established by the interpreted text in the following cases.</p>
 <pre><code class="language-rexx">address bar
 do
   interpret 'trace r; address foo; x = 1 / 0'
@@ -18027,6 +18010,26 @@ say 'e'; raise syntax 41.1
 syntax 4 41
 </code></pre>
 <p class="example-status">Exit code 9.</p>
+<blockquote>
+<p>With a NOTREADY call still pending, the SIGNAL label executes its first clause
+before NOTREADY exits. On r13934 the output is <code>e</code> then <code>n</code>, also with status 5.</p>
+</blockquote>
+<pre><code class="language-rexx">address system
+call on notready name n
+call on error name e
+signal on syntax
+'exit 3' || left(linein('no-such-file.txt'), 0)
+say 'not reached'
+exit
+syntax: say 'syntax' rc; exit 7
+n: say 'n'; exit 5
+e: say 'e'; raise syntax 41.1; return
+</code></pre>
+<pre><code class="language-output rc=5">e
+syntax 41
+n
+</code></pre>
+<p class="example-status">Exit code 5.</p>
 <pre><code class="language-rexx">signal on user c2 name s2
 call on user c1 name h1
 zq = raiser()
@@ -28421,7 +28424,7 @@ SYNTAX 13.1
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="condition-traps"><a class="header" href="#condition-traps">Condition traps</a></h1>
 <p class="references">ANSI: 8.2.4, 8.4.1; rexxref: Conditions and Condition Traps &gt; Action Taken when a Condition Is Trapped</p>
-<p class="deviations">Deviations: D64, D75, D104, D190, D195, D198</p>
+<p class="deviations">Deviations: D64, D75, D104, D198</p>
 <p>A trap is the setting that tells the interpreter what to do when a condition
 is raised, and there is one for each condition. A SIGNAL trap moves control
 to a label as SIGNAL does and abandons the clause that raised the condition.
@@ -28669,31 +28672,12 @@ a: say 'a' condition('c') condition('s')
 a SYNTAX OFF
 </code></pre>
 <div class="rule" id="r-cond.traps.signal.call"><a href="conditions/traps.html#r-cond.traps.signal.call">[cond.traps.signal.call]</a></div>
-<p>When the clause that a SIGNAL trap ends also raised a condition that a <a href="conditions/traps.html#r-cond.traps.call">CALL
-trap</a> answered, the routine of that trap is called before
-control goes to the label, from that clause: <code>SIGL</code> there is its line, and the
-traceback of a condition that the routine raises and that nothing takes ends
-with that clause, as the routine's caller, at its indentation. The SIGNAL
-trap is still <code>ON</code> while the routine runs, so an internal routine starts with
-it <code>ON</code> as <a href="conditions/traps.html#r-cond.traps.scope">the scope rule</a> says, and a condition that the
-routine raises and does not take itself reaches the trap as one that the clause
-raised: the trap answers that condition in place of the first. The trap
-becomes <code>OFF</code>, and <code>SIGL</code> and <code>RC</code> are set, when control goes to the label
-after the routine has returned, so the routine sees the <code>RC</code> that was there
-before the clause, and the label sees the line of the clause and the <code>RC</code> of
-the condition, whatever the routine set. An EXIT in the routine, where it is
-an internal routine, ends the program as any other EXIT does
-(<a href="conditions/traps.html#r-cond.traps.deviation.190">Deviation 190</a>).
-Where the clause leaves a block that
-has a FINALLY clause, the routine is called from that FINALLY clause instead,
-as <a href="conditions/../instructions/finally.html#r-instr.finally.handlers">the FINALLY page</a> says, and the trap is <code>ON</code>
-there too until the routine has returned. The clause may be one of the text of
-an INTERPRET: the routine is then called from the INTERPRET clause, whose line
-<code>SIGL</code> has, before control goes to the label, as the last example shows. Where
-a CATCH or FINALLY clause takes the condition of such a clause instead, the
-routine runs where that clause starts, as for a clause written directly
-(<a href="conditions/../instructions/interpret.html#r-instr.interpret.deviation.191">Deviation 191</a>). The first example writes
-the traceback lines that the error report gives.</p>
+<p>When a clause raises a condition for a CALL trap and then a SIGNAL trap takes
+another condition, control goes to the SIGNAL label immediately. Pending calls
+stay with their activation and run after the first executable clause at that
+label. The handler's <code>SIGL</code> names that clause. A handler that raises a further
+condition runs under the trap settings in force after the SIGNAL transfer.
+Where a FINALLY clause intervenes, see <a href="conditions/../instructions/finally.html#r-instr.finally.handlers">its handlers rule</a>.</p>
 <pre><code class="language-rexx">.traceoutput~destination(.echoes~new)
 call on notready
 signal on novalue
@@ -28713,9 +28697,10 @@ notready:
   use arg name, args
   if pos('*-*', args[1]) &gt; 0 then .output~lineout(args[1])
 </code></pre>
-<pre><code class="language-output rc=214">handler 6
-    14 *-*       y = 1/0
-     6 *-*     x = linein('no-such-file.txt') || zz
+<pre><code class="language-output rc=214">not reached
+handler 11
+    14 *-*   y = 1/0
+    11 *-* say 'not reached'
 </code></pre>
 <p class="example-status">Exit code 214.</p>
 <pre><code class="language-rexx">call on notready
@@ -28735,11 +28720,11 @@ notready:
   return
 twice: return arg(1) * 2
 </code></pre>
-<pre><code class="language-output">handler 3
+<pre><code class="language-output rc=215">syntax 3 42 3
+handler 7
 sigl now 11
-syntax 13 41 13
-syntax 3 42 3
 </code></pre>
+<p class="example-status">Exit code 215.</p>
 <pre><code class="language-rexx">call on notready name fromRoutine
 signal on syntax
 x = linein('no-such-file.txt') || (1/0)
@@ -28753,9 +28738,10 @@ syntax:
   y = 1 + 'a'
   say 'not reached either'
 </code></pre>
-<pre><code class="language-output">routine
-syntax 3 41 11
+<pre><code class="language-output rc=215">syntax 3 42 3
+routine
 </code></pre>
+<p class="example-status">Exit code 215.</p>
 <pre><code class="language-rexx">call on notready
 signal on syntax
 rc = 'before'
@@ -28768,8 +28754,8 @@ notready:
   say 'handler' rc
   return
 </code></pre>
-<pre><code class="language-output">handler before
-label 42
+<pre><code class="language-output">label 42
+handler 42
 </code></pre>
 <pre><code class="language-rexx">call on notready
 signal on syntax
@@ -28783,8 +28769,8 @@ notready:
   say 'handler' sigl
   return
 </code></pre>
-<pre><code class="language-output">handler 3
-syntax 3 42
+<pre><code class="language-output">syntax 3 42
+handler 7
 </code></pre>
 <div class="rule" id="r-cond.traps.signal.label"><a href="conditions/traps.html#r-cond.traps.signal.label">[cond.traps.signal.label]</a></div>
 <p>The label of a SIGNAL trap is looked for when the condition is raised, not
@@ -28942,20 +28928,12 @@ say 'after' sigl
 after SIGL
 </code></pre>
 <div class="rule" id="r-cond.traps.call.exit"><a href="conditions/traps.html#r-cond.traps.call.exit">[cond.traps.call.exit]</a></div>
-<p>One clause can raise conditions that several CALL traps answer, and their
-routines are called one after the other, in the order the conditions were
-raised. An EXIT in one of them that is an internal routine ends the program,
-or the <code>::ROUTINE</code> or method that the clause is in, as an EXIT there would.
-Where the clause is one of the program itself, of a <code>::ROUTINE</code> or of a
-method, the routines still to be called for it are called first, and then it
-ends with the value of the last EXIT that ran, or with none where that EXIT
-had none. The trap whose routine exited stays <code>DELAY</code> while they run, so it
-answers nothing more. Where the clause is one of an internal routine or of the
-text of an INTERPRET, the routines still to be called for it are not called,
-as the second and third examples show. A clause of a <code>::ROUTINE</code> that the
-text of an INTERPRET calls is a clause of that routine, not of the text, so
-the routines still to be called for it are called, as the fourth example
-shows.</p>
+<p>At a clause boundary the pending CALL handlers run in the order HALT, FAILURE,
+ERROR and NOTREADY, followed by USER conditions in the order raised. A handler
+runs in its own activation. Returning resumes the remaining calls. An EXIT
+that ends the trapping activation discards the calls still pending there.
+If the activation owes a FINALLY clause, it runs after the queue is discarded.
+An EXIT in a separately called routine ends that routine.</p>
 <pre><code class="language-rexx">address system
 call on notready name n
 call on error name e
@@ -28968,9 +28946,8 @@ e: say 'e' condition('c') rc
   say 'e again'
   return
 </code></pre>
-<pre><code class="language-output rc=5">n NOTREADY
-e ERROR 3
-e again
+<pre><code class="language-output rc=5">e ERROR 3
+n NOTREADY
 </code></pre>
 <p class="example-status">Exit code 5.</p>
 <pre><code class="language-rexx">address system
@@ -28984,7 +28961,8 @@ sub: 'exit 3' || left(linein('no-such-file.txt'), 0)
 n: say 'n'; exit 5
 e: say 'e'; return
 </code></pre>
-<pre><code class="language-output rc=5">n
+<pre><code class="language-output rc=5">e
+n
 </code></pre>
 <p class="example-status">Exit code 5.</p>
 <pre><code class="language-rexx">address system
@@ -28996,7 +28974,8 @@ exit
 n: say 'n'; exit 5
 e: say 'e'; return
 </code></pre>
-<pre><code class="language-output rc=5">n
+<pre><code class="language-output rc=5">e
+n
 </code></pre>
 <p class="example-status">Exit code 5.</p>
 <pre><code class="language-rexx">interpret 'call r; say "interp after" result'
@@ -29012,40 +28991,12 @@ return 1
 n: say 'n'; exit 5
 e: say 'e'; exit 6
 </code></pre>
-<pre><code class="language-output">n
-e
+<pre><code class="language-output">e
 interp after 6
 main after 6
 </code></pre>
 <div class="rule" id="r-cond.traps.call.exit.syntax"><a href="conditions/traps.html#r-cond.traps.call.exit.syntax">[cond.traps.call.exit.syntax]</a></div>
-<p>After an EXIT that <a href="conditions/traps.html#r-cond.traps.call.exit">the rule above</a> lets stand, a
-SYNTAX error that one of the routines still to be called raises is answered
-first by the traps of that routine, as any error is, and an internal routine
-has the traps it inherited from the activation the EXIT ended among them. An
-error that none of them takes reaches that activation, and so does a RAISE
-SYNTAX with EXIT in an internal routine, which is raised at the level of the
-activation, not in the routine (<a href="conditions/../instructions/raise.html#r-instr.raise.exit">the RAISE rule</a>). A
-SIGNAL ON trap of that activation then takes the error and drops it, so that
-the EXIT stands. Where that activation has no such trap, nothing else of it
-takes the error, not even a CATCH there: the error goes on to the caller of
-the <code>::ROUTINE</code> or method, whose traps take it as any error that leaves a
-routine, and where the activation is the program itself it ends the program as
-an untrapped error. The three examples below show these three cases.</p>
-<pre><code class="language-rexx">address system
-call on notready name n
-call on error name e
-signal on syntax
-'exit 3' || left(linein('no-such-file.txt'), 0)
-say 'not reached'
-exit
-syntax: say 'syntax' rc; exit 7
-n: say 'n'; exit 5
-e: say 'e'; raise syntax 41.1; return
-</code></pre>
-<pre><code class="language-output rc=5">n
-e
-</code></pre>
-<p class="example-status">Exit code 5.</p>
+<p>When a handler raises SYNTAX and an enclosing CATCH takes it, the first clause of the CATCH runs before delivery of any remaining CALL. EXIT from a pending handler ends its activation. A separate routine returns its EXIT result to its caller.</p>
 <pre><code class="language-rexx">address system
 call on notready name n
 call on error name e
@@ -29059,10 +29010,11 @@ exit
 n: say 'n'; exit 5
 e: say 'e'; x = 1 + 'a'; return
 </code></pre>
-<pre><code class="language-output rc=215">n
-e
+<pre><code class="language-output rc=5">e
+caught 41.1
+n
 </code></pre>
-<p class="example-status">Exit code 215.</p>
+<p class="example-status">Exit code 5.</p>
 <pre><code class="language-rexx">do
   call r
   say 'main after' result
@@ -29084,9 +29036,10 @@ return 1
 n: say 'n'; exit 5
 e: say 'e'; y = 1 + 'a'; return
 </code></pre>
-<pre><code class="language-output">n
-e
-main caught 41.1
+<pre><code class="language-output">e
+r caught
+n
+main after 5
 </code></pre>
 <div class="rule" id="r-cond.traps.call.state"><a href="conditions/traps.html#r-cond.traps.call.state">[cond.traps.call.state]</a></div>
 <p>A handler that a CALL trap calls is a routine like any other, so the changes
@@ -29526,24 +29479,11 @@ h1:
 <pre><code class="language-output">h1 6
 after 5
 </code></pre>
-<div class="rule" id="r-cond.traps.deviation.190"><a href="conditions/traps.html#r-cond.traps.deviation.190">[cond.traps.deviation.190]</a></div>
-<p>When a clause raised a condition that a <code>SIGNAL ON</code> trap takes and one that a
-<code>CALL ON</code> trap answered with an internal routine, an EXIT in that routine, in
-an internal routine it calls, or at a label that a trap of the routine moves
-control to, ends the program as an EXIT does anywhere else
-(<a href="conditions/traps.html#r-cond.traps.signal.call"><code>r[cond.traps.signal.call]</code></a>). Where the clause
-leaves no block with a FINALLY clause, control does not reach the label of the
-SIGNAL trap. Where it leaves a block that has a FINALLY clause, the routine is
-called from that clause, and the EXIT raises <code>SYNTAX 98.953</code> there
-(<a href="conditions/../instructions/finally.html#r-instr.finally.dynamic">the FINALLY page</a>), which a trap may take as any
-other error. ooRexx ignores the EXIT in both cases: the routine ends, and
-control goes on to the label of the SIGNAL trap with the condition the clause
-raised, without running the FINALLY clause where there is one. In the first
-example ooRexx prints <code>syntax 3 42</code>, and in the second <code>handler</code> and
-<code>syntax 4 42.3</code> only (<a href="conditions/../deviations.html">Deviation 190</a>). Where the trap's
-routine is a <code>::routine</code> or an external routine, an EXIT in it ends only that
-routine, as an EXIT of an external routine does anywhere, and control goes on
-as if the routine had returned; the third example prints the same on both.</p>
+<div class="rule" id="r-cond.traps.signal.pending.finally"><a href="conditions/traps.html#r-cond.traps.signal.pending.finally">[cond.traps.signal.pending.finally]</a></div>
+<p>A SIGNAL transfer completes intervening FINALLY clauses and executes the first
+clause at its label before delivering a CALL already queued at the transfer.
+An EXIT in the internal handler ends the program. An EXIT in a separately
+called routine ends that routine.</p>
 <pre><code class="language-rexx">call on notready
 signal on syntax
 x = linein('no-such-file.txt') || (1/0)
@@ -29556,7 +29496,8 @@ notready:
   say 'handler'
   exit 3
 </code></pre>
-<pre><code class="language-output rc=3">handler
+<pre><code class="language-output rc=3">syntax 3 42
+handler
 </code></pre>
 <p class="example-status">Exit code 3.</p>
 <pre><code class="language-rexx">call on notready
@@ -29574,11 +29515,11 @@ notready:
   say 'handler'
   exit 3
 </code></pre>
-<pre><code class="language-output">handler
-syntax 14 98.953
-clause
+<pre><code class="language-output rc=3">clause
 syntax 4 42.3
+handler
 </code></pre>
+<p class="example-status">Exit code 3.</p>
 <pre><code class="language-rexx">call on notready name r
 signal on syntax
 do
@@ -29594,20 +29535,99 @@ syntax:
   say 'r'
   exit 5
 </code></pre>
-<pre><code class="language-output rc=7">r
-clause
+<pre><code class="language-output rc=7">clause
 syntax 4 42
+r
 </code></pre>
 <p class="example-status">Exit code 7.</p>
-<div class="rule" id="r-cond.traps.deviation.195"><a href="conditions/traps.html#r-cond.traps.deviation.195">[cond.traps.deviation.195]</a></div>
+<pre><code class="language-rexx">call on notready name fromRoutine
+signal on syntax
+do
+  x = linein('no-such-file.txt') || (1/0)
+finally
+  say 'clause'
+end
+exit
+syntax:
+  say 'syntax' sigl rc condition('o')~code
+  exit
+::routine fromRoutine
+  say 'routine'
+  y = 1 + 'a'
+</code></pre>
+<pre><code class="language-output rc=215">clause
+syntax 4 42 42.3
+routine
+</code></pre>
+<p class="example-status">Exit code 215.</p>
+<pre><code class="language-rexx">call on notready
+signal on syntax
+do
+  x = linein('no-such-file.txt') || (1/0)
+finally
+  say 'clause'
+end
+exit
+syntax:
+  say 'syntax' sigl rc condition('o')~code
+  return
+notready:
+  say 'handler' sigl
+  y = 1 + 'a'
+  return
+</code></pre>
+<pre><code class="language-output rc=215">clause
+syntax 4 42 42.3
+handler 10
+</code></pre>
+<p class="example-status">Exit code 215.</p>
+<blockquote>
+<p>The trace places the pending handler between the two executable clauses at the SYNTAX label.</p>
+</blockquote>
+<pre><code class="language-rexx">.traceoutput~destination(.output)
+call on notready
+signal on syntax
+trace r
+do
+  x = linein('no-such-file.txt') || (1/0)
+finally
+  say 'fin'
+end
+exit
+syntax: say 'sig'; exit
+notready: say 'h'; return
+</code></pre>
+<pre><code class="language-output">     5 *-* do
+     6 *-*   x = linein('no-such-file.txt') || (1/0)
+     7 *-* finally
+     8 *-*   say 'fin'
+       &gt;&gt;&gt;     "fin"
+fin
+     9 *-* end
+    11 *-* syntax:
+    11 *-* say 'sig';
+       &gt;&gt;&gt;   "sig"
+sig
+    12 *-*   notready:
+    12 *-*   say 'h';
+       &gt;&gt;&gt;     "h"
+h
+    12 *-*   return
+    11 *-* exit
+</code></pre>
+<div class="rule" id="r-cond.traps.syntax.once"><a href="conditions/traps.html#r-cond.traps.syntax.once">[cond.traps.syntax.once]</a></div>
 <p>A SYNTAX condition that a <code>SIGNAL ON SYNTAX</code> trap answered is answered once
-(<a href="conditions/traps.html#r-cond.traps.signal"><code>r[cond.traps.signal]</code></a>). Where an internal <code>CALL ON</code>
-handler without PROCEDURE was left by that trap, so that its CALL trap stays
-<code>DELAY</code>, and the program later goes back to the clause, which raises the same
-condition for the CALL trap and a SYNTAX condition again, ooRexx answers that
-second SYNTAX condition again at the next EXIT, with the same <code>SIGL</code> and code
-(<a href="conditions/../deviations.html">Deviation 195</a>). Below, ooRexx goes on to print
-<code>syntax 3 5 42 42.3</code> and <code>end 3</code>.</p>
+(<a href="conditions/traps.html#r-cond.traps.signal"><code>r[cond.traps.signal]</code></a>). A later EXIT does not take the same condition again.</p>
+<pre><code class="language-rexx">signal on syntax
+x = 1/0
+syntax: say condition('o')~code
+exit 6
+</code></pre>
+<pre><code class="language-output rc=6">42.3
+</code></pre>
+<p class="example-status">Exit code 6.</p>
+<div class="rule" id="r-cond.traps.handler.error.exit"><a href="conditions/traps.html#r-cond.traps.handler.error.exit">[cond.traps.handler.error.exit]</a></div>
+<p>A handler error that escapes the activation terminates it before control can return to the SIGNAL label.</p>
 <pre><code class="language-rexx">call on notready name r
 signal on syntax
 n = 0
@@ -29624,24 +29644,11 @@ r:
   y = 1 + 'a'
   return
 </code></pre>
-<pre><code class="language-output">r
-syntax 1 14 41 41.1
-syntax 2 5 42 42.3
-end 2
+<pre><code class="language-output rc=215">r
 </code></pre>
-<div class="rule" id="r-cond.traps.deviation.198"><a href="conditions/traps.html#r-cond.traps.deviation.198">[cond.traps.deviation.198]</a></div>
-<p>When an error leaves a <code>CALL ON</code> handler and a <code>SIGNAL ON</code> trap or a CATCH
-clause of an activation the error reaches takes it, the handler has stopped
-running, and
-the CALL trap is <code>ON</code> again
-(<a href="conditions/traps.html#r-cond.traps.call.state"><code>r[cond.traps.call.state]</code></a>): a condition raised
-for it later calls the routine again. ooRexx keeps the trap <code>DELAY</code> after such
-a handler, so it calls the routine no more until a CALL ON or CALL OFF for the
-condition; for the first example below it prints <code>r</code>, <code>syntax 1 5 41 41.1</code>,
-<code>syntax 2 5 42 42.3</code> and <code>end 2</code> (<a href="conditions/../deviations.html">Deviation 198</a>). Where a
-CATCH clause around the clause takes the error, ooRexx also drops the error
-itself and goes on as if the handler had returned, so for the second example
-it prints <code>r</code>, <code>pass 1</code>, <code>pass 2</code> and <code>end</code>.</p>
+<p class="example-status">Exit code 215.</p>
+<div class="rule" id="r-cond.traps.handler.error.untrapped"><a href="conditions/traps.html#r-cond.traps.handler.error.untrapped">[cond.traps.handler.error.untrapped]</a></div>
+<p>An untrapped handler error ends the activation before another iteration can deliver NOTREADY.</p>
 <pre><code class="language-rexx">call on notready name r
 signal on syntax
 n = 0
@@ -29660,12 +29667,20 @@ r: procedure
   y = 1 + 'a'
   return
 </code></pre>
-<pre><code class="language-output">r
-syntax 1 5 41 41.1
-r
-syntax 2 5 41 41.1
-end 2
+<pre><code class="language-output rc=215">r
 </code></pre>
+<p class="example-status">Exit code 215.</p>
+<div class="rule" id="r-cond.traps.deviation.198"><a href="conditions/traps.html#r-cond.traps.deviation.198">[cond.traps.deviation.198]</a></div>
+<p>When an error leaves a <code>CALL ON</code> handler and a <code>SIGNAL ON</code> trap or a CATCH
+clause of an activation the error reaches takes it, the handler has stopped
+running, and
+the CALL trap is <code>ON</code> again
+(<a href="conditions/traps.html#r-cond.traps.call.state"><code>r[cond.traps.call.state]</code></a>): a condition raised
+for it later calls the routine again. ooRexx keeps the trap <code>DELAY</code> after such
+a handler, so it calls the routine no more until a CALL ON or CALL OFF for the
+condition (<a href="conditions/../deviations.html">Deviation 198</a>). In the loop below,
+r13934 prints <code>r</code>, <code>caught 1 41.1</code>, <code>pass 2</code> and <code>end</code>. correxxt also
+calls the handler when the second iteration raises NOTREADY.</p>
 <pre><code class="language-rexx">call on notready name r
 do i = 1 to 2
   do
@@ -71056,6 +71071,90 @@ Monday Friday
 d~weekDay(1) =&gt; 93.902
 d~isLeapYear(1) =&gt; 93.902
 </code></pre>
+<div class="rule" id="r-class.datetime.period"><a href="classes/datetime.html#r-class.datetime.period">[class.datetime.period]</a></div>
+<p><code>startOf(period, shift, timeOption)</code> and <code>endOf(period, shift, timeOption)</code>
+return a DateTime at the start or end of the selected minute, hour, day,
+week, month, quarter, year, decade, century or millennium. The whole-number
+shift defaults to zero and counts periods. For startOf a day and for either boundary of a week or longer, Start takes
+midnight, End takes the last microsecond of the day, and Respect keeps the
+receiver's time. The default is Start for <code>startOf</code> and End for <code>endOf</code>.
+<code>setStartOfWeek</code> changes the receiver's first weekday. A Class scope also
+sets the initial weekday for subsequently created instances. Monday is 1 and
+Sunday is 7. Locale selects the host's first weekday.
+Minute and hour boundaries ignore the time option. The end of a day is
+always its last microsecond. Where the option applies, an empty or invalid
+option raises 40.920. A derived DateTime takes the class default weekday.
+A weekday name is read by its first three letters, with Monday as the
+default when omitted. A scope that does not abbreviate Class selects the
+instance. These three methods accept trailing arguments.</p>
+<pre><code class="language-rexx">d = .datetime~new(2026, 12, 8, 13, 47, 26, 123456, 0)
+say d~startOf('hour', 1)
+say d~endOf('quarter', -2)
+say d~setStartOfWeek('Thursday') d~startOf('week', , 'Respect')
+say d~startOf('decade', , 'End') d~endOf('decade')
+</code></pre>
+<pre><code class="language-output">2026-12-08T14:00:00.000000
+2026-06-30T23:59:59.999999
+4 2026-12-03T13:47:26.123456
+2020-01-01T23:59:59.999999 2029-12-31T23:59:59.999999
+</code></pre>
+<pre><code class="language-rexx">d = .datetime~new(2026,12,9,10,30,15,0,0)
+say d~startOf('day',,'End') d~startOf('day',,'Respect')
+say d~endOf('day',,'bad') d~startOf('hour',,'bad')
+say d~setStartOfWeek(4) d~startOf('week') d~startOf('day')~startOf('week')
+say d~addDays(0)~startOf('week')
+say d~setStartOfWeek('MONXYZ','bogus','extra') d~setStartOfWeek()
+say d~startOf('minute',,'bad','extra') d~endOf('minute',,'bad','extra')
+do x over .array~of("d~startOf('day',,'bad')","d~startOf('day',,'')","d~setStartOfWeek('Mo')")
+  do
+    interpret x
+  catch syntax
+    say condition('o')~code
+  end
+end
+</code></pre>
+<pre><code class="language-output">2026-12-09T23:59:59.999999 2026-12-09T10:30:15.000000
+2026-12-09T23:59:59.999999 2026-12-09T10:00:00.000000
+4 2026-12-03T00:00:00.000000 2026-12-07T00:00:00.000000
+2026-12-07T00:00:00.000000
+1 1
+2026-12-09T10:30:00.000000 2026-12-09T10:30:59.999999
+40.920
+40.920
+88.916
+</code></pre>
+<blockquote>
+<p>A numeric weekday accepted as whole is stored at the setter's precision.
+The setter returns the supplied value. Class scope gives new instances the
+same rounded weekday.</p>
+</blockquote>
+<pre><code class="language-rexx">d = .datetime~new(2026, 12, 9)
+do start over .array~of(7.000000001, 7.0000000001, 6.9999999999, 1.000000001, -
+    4.0000000004, 5.00000000000000000001, 4)
+  say d~setStartOfWeek(start) d~startOf('week')~standardDate d~endOf('week')~standardDate
+end
+say d~setStartOfWeek(4, 'Class')
+say d~setStartOfWeek(1.000000001, 'Class')
+e = .datetime~new(2026, 12, 9)
+say e~startOf('week')~standardDate e~endOf('week')~standardDate
+do
+  d~setStartOfWeek(-1.5)
+catch syntax
+  say condition('o')~code
+end
+</code></pre>
+<pre><code class="language-output">7.000000001 20261206 20261212
+7.0000000001 20261206 20261212
+6.9999999999 20261206 20261212
+1.000000001 20261207 20261213
+4.0000000004 20261203 20261209
+5.00000000000000000001 20261204 20261210
+4 20261203 20261209
+4
+1.000000001
+20261207 20261213
+88.916
+</code></pre>
 <div class="rule" id="r-class.datetime.isoweek"><a href="classes/datetime.html#r-class.datetime.isoweek">[class.datetime.isoweek]</a></div>
 <p>The ISO 8601 week of a day is numbered by the week that holds the Thursday of
 it. <code>weekNumber</code> answers the number of the week, 1 to 53, <code>weekNumberYear</code> the
@@ -78498,7 +78597,7 @@ File 1 1
 <code>pathSeparator</code> the string that separates the directories of a search path. On
 a Unix-like system they are <code>/</code> and <code>:</code>. Each is an instance method and a
 class method, and answers the same on both sides, a string. They take no
-argument; one raises <code>SYNTAX 93.902</code>. The class methods are the ones of <a href="classes/file.html#r-class.file.separators.class-side">the
+argument; one raises <code>SYNTAX 88.922</code>. The class methods are the ones of <a href="classes/file.html#r-class.file.separators.class-side">the
 class-side rule</a>.</p>
 <pre><code class="language-rexx">f = .file~new('x')
 say f~separator f~pathSeparator f~separator~class~id
@@ -78510,13 +78609,13 @@ say f~pathSeparator(1)
 b2: say condition('o')~code
 </code></pre>
 <pre><code class="language-output">/ : String
-93.902
-93.902
+88.922
+88.922
 </code></pre>
 <div class="rule" id="r-class.file.separators.class-side"><a href="classes/file.html#r-class.file.separators.class-side">[class.file.separators.class-side]</a></div>
 <p>The class methods <code>separator</code> and <code>pathSeparator</code> answer the same strings as
 the instance methods (<a href="classes/file.html#r-class.file.separators">the separators rule</a>). They
-take no argument; one raises <code>SYNTAX 93.902</code>.</p>
+take no argument; one raises <code>SYNTAX 88.922</code>.</p>
 <pre><code class="language-rexx">say .file~separator .file~pathSeparator
 say (.file~separator == .file~new('x')~separator)
 say (.file~pathSeparator == .file~new('x')~pathSeparator)
@@ -78530,8 +78629,8 @@ b2: say condition('o')~code
 <pre><code class="language-output">/ :
 1
 1
-93.902
-93.902
+88.922
+88.922
 </code></pre>
 <div class="rule" id="r-class.file.iscasesensitive"><a href="classes/file.html#r-class.file.iscasesensitive">[class.file.iscasesensitive]</a></div>
 <p><code>isCaseSensitive</code> answers 1 when the file system that holds the path tells
@@ -81208,7 +81307,7 @@ package (<a href="classes/package.html#r-class.package.name">the name rule of <c
 is the name by which the routine was called: for a <code>::ROUTINE</code> in upper case,
 for a routine that <code>Routine~new</code> made the name it was given. For <code>METHOD</code> it
 is the name of the method in upper case, which is the message name, and for
-<code>INTERNALCALL</code> the label in upper case. For <code>INTERPRET</code> it is the null string.
+<code>INTERNALCALL</code> the label in upper case. When a RAISE unwinds interpreted text, the immediately enclosing internal-call frame in the condition's STACKFRAMES has the null string for its name. Outer internal-call frames retain their labels. For <code>INTERPRET</code> the name is the null string.
 A frame of type <code>COMPILE</code> has the name of the text that was being translated;
 for the text of an INTERPRET that is the name of the package.</p>
 <pre><code class="language-rexx">call outer
@@ -102091,8 +102190,8 @@ caller caught USER DONE
 close failed
 caller caught USER DONE
 close failed
-handler ran
 caller caught 40.1
+handler ran
 close failed
 caller caught 40.1
 </code></pre>
@@ -102811,7 +102910,7 @@ the raise is at line 19
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="debugging"><a class="header" href="#debugging">Debugging</a></h1>
 <p class="references">rexxref: Debugging Aids; Debugging Aids &gt; Interactive Debugging of Programs; Debugging Aids &gt; RXTRACE Variable</p>
-<p class="deviations">Deviations: D150, D151, D152, D181, D182, D205</p>
+<p class="deviations">Deviations: D150, D151, D152, D181, D182</p>
 <p>Interactive tracing lets a person, or a program that stands in for one, step
 through another program: after each clause that is traced the interpreter
 stops, reads a line, and runs it or goes on. This page specifies how that
@@ -104075,7 +104174,7 @@ traced clause, and a line typed at one of those stops runs there; with none,
 the error goes on as the clause ends and no further line is read before it.
 Otherwise, and whenever the
 RAISE has RETURN, the error is an error of the line: it is shown at the pause
-(<a href="environment/debugging.html#r-env.debugging.deviation.205">Deviation 205</a>), the pause goes on, and
+(<a href="environment/debugging.html#r-env.debugging.input.raise.catch">the CATCH rule</a>), the pause goes on, and
 neither the CATCH clauses of the blocks that the code is stopped in nor its
 traps take it. Any
 other condition that the line raises and does not take, such as a NOVALUE or
@@ -104227,33 +104326,13 @@ body caught 4
 body returned 1
 </code></pre>
 <blockquote>
-<p>In the next example the routine <code>body</code> is stopped in a block with a FINALLY
-clause and no CATCH clause: the RAISE HALT of the line runs the FINALLY
-clause and leaves <code>body</code>, and the CATCH clause of its caller takes the
-error. Then the routine <code>interp</code> is stopped in INTERPRET text: the RAISE
-NOMETHOD of the line ends the INTERPRET, and the trap of <code>interp</code> takes the
-error.</p>
+<p>The FINALLY-only RAISE HALT case is covered by <a href="environment/debugging.html#r-env.debugging.deviation.151">Deviation 151</a>.
+Here RAISE NOMETHOD ends the stopped INTERPRET text and its caller takes the error.</p>
 </blockquote>
 <pre><code class="language-rexx">.traceoutput~destination(.quiet~new)
-.debuginput~destination(.in~new(.array~of('raise halt')))
-do
-  call body
-catch syntax
-  say 'caller caught' rc
-end
 .debuginput~destination(.in~new(.array~of('raise nomethod')))
 say 'interp returned' interp()
 exit
-::routine body
-  do
-    trace ?r
-    nop
-    say 'not reached'
-  finally
-    trace off
-    say 'finally ran'
-  end
-  return
 ::routine interp
   signal on syntax name trapped
   interpret 'trace ?r; nop; say "not reached"'
@@ -104275,10 +104354,7 @@ trapped:
   say '[read' i':' a[i]']'
   return a[i]
 </code></pre>
-<pre><code class="language-output">[read 1: raise halt]
-finally ran
-caller caught 4
-[read 1: raise nomethod]
+<pre><code class="language-output">[read 1: raise nomethod]
 interp returned trapped 97
 </code></pre>
 <blockquote>
@@ -105370,6 +105446,48 @@ trapped 41
 [read 4: ]
     11 *-* exit
 </code></pre>
+<blockquote>
+<p>With no local CATCH, a HALT typed in a FINALLY-protected block unwinds the
+block before the caller catches error 4. On r13934 the body resumes and
+reaches FINALLY at the end of the block.</p>
+</blockquote>
+<pre><code class="language-rexx">.traceoutput~destination(.quiet~new)
+.debuginput~destination(.in~new(.array~of('raise halt')))
+do
+  call body
+catch syntax
+  say 'caller caught' rc
+end
+exit
+::routine body
+  do
+    trace ?r
+    nop
+    say 'not reached'
+  finally
+    trace off
+    say 'finally ran'
+  end
+  return
+::class quiet
+::method lineout
+  return 0
+::class in
+::method init
+  expose a i
+  use arg a
+  i = 0
+::method linein
+  expose a i
+  i += 1
+  if i &gt; a~items then return ''
+  say '[read' i':' a[i]']'
+  return a[i]
+</code></pre>
+<pre><code class="language-output">[read 1: raise halt]
+finally ran
+caller caught 4
+</code></pre>
 <div class="rule" id="r-env.debugging.deviation.152"><a href="environment/debugging.html#r-env.debugging.deviation.152">[env.debugging.deviation.152]</a></div>
 <p>An empty line that comes after a line that failed as it was read, such as
 <code>trace 1.5</code>, whose setting does not exist, or an expression that cannot be
@@ -105542,7 +105660,7 @@ two
 [read 3: ]
      6 *-* exit
 </code></pre>
-<div class="rule" id="r-env.debugging.deviation.205"><a href="environment/debugging.html#r-env.debugging.deviation.205">[env.debugging.deviation.205]</a></div>
+<div class="rule" id="r-env.debugging.input.raise.catch"><a href="environment/debugging.html#r-env.debugging.input.raise.catch">[env.debugging.input.raise.catch]</a></div>
 <p>The error that an untrapped HALT or NOMETHOD of a line typed at a pause
 becomes is an error of the line also where a CATCH clause for SYNTAX or ANY
 of a block that the program, routine or method itself is stopped in would
@@ -105552,9 +105670,7 @@ clause inside it does not take the error. Stopped in the code itself, the
 error is shown at the pause, the
 CATCH clause does not run, a FINALLY clause runs only when its block ends,
 and the pause goes on. In the example the line <code>raise halt</code> is shown as error
-4.1, the next line is read, and the FINALLY clause runs when its block ends.
-ooRexx shows nothing for the line there, and the pause goes on as here. The
-example is not run against ooRexx.</p>
+4.1, the next line is read, and the FINALLY clause runs when its block ends.</p>
 <pre><code class="language-rexx">.debuginput~destination(.in~new(.array~of('raise halt', 'say "next line"', '')))
 .traceoutput~destination(.show~new)
 do
@@ -127102,8 +127218,7 @@ return address()
 <div class="rule" id="r-bif.address.scope.interpret"><a href="builtins/address.html#r-bif.address.scope.interpret">[bif.address.scope.interpret]</a></div>
 <p>Code run by <a href="builtins/../instructions/interpret.html#r-instr.interpret.scope">INTERPRET</a> shares the environment of the
 code that runs it: a setting made there is still in effect after the INTERPRET
-ends, also when a condition ends it (<a href="builtins/../instructions/interpret.html#r-instr.interpret.deviation.207">Deviation
-207</a>).</p>
+ends, also when a condition ends it (<a href="builtins/../instructions/interpret.html#r-instr.interpret.settings.transfer">INTERPRET settings</a>).</p>
 <pre><code class="language-rexx">address outer
 interpret 'address inner'
 say address()
@@ -139746,8 +139861,7 @@ caller's setting, and the caller has its own back when the routine returns,
 whatever the routine set. A method, and a <a href="builtins/../directives/routine.html#r-dir.routine.create"><code>::ROUTINE</code></a>,
 starts with <code>N</code> whatever the caller's setting is, and its setting is lost on
 return as well. Code run by INTERPRET shares the setting of the code that runs
-it, also when a condition ends the text (<a href="builtins/../instructions/interpret.html#r-instr.interpret.deviation.207">Deviation
-207</a>).</p>
+it, also when a condition ends the text (<a href="builtins/../instructions/interpret.html#r-instr.interpret.settings.transfer">INTERPRET settings</a>).</p>
 <pre><code class="language-rexx">call trace 'E'
 call plain
 say 'caller' trace()
@@ -143314,6 +143428,9 @@ the program ends with return code 0. A RAISE with RETURN is not part of this
 Deviation (<a href="environment/debugging.html#r-env.debugging.deviation.151">rule</a>). Widened by the owner on
 2026-12-09 to RAISE HALT (#1398), and on 2026-12-10 to a RAISE of any
 condition (#1509).</p>
+<p>A RAISE HALT typed in a FINALLY-protected block with no local CATCH acts at
+the stopped clause. The FINALLY runs before the caller catches error 4.
+ooRexx resumes the body and runs the FINALLY at the end of the block.</p>
 <h2 id="152-an-empty-line-after-a-line-that-failed-as-it-was-read"><a class="header" href="#152-an-empty-line-after-a-line-that-failed-as-it-was-read">152. An empty line after a line that failed as it was read</a></h2>
 <p>An empty line that follows a line that failed as it was read, such as
 <code>trace 1.5</code>, whose setting does not exist, or an expression that cannot be
@@ -143699,45 +143816,12 @@ of the <code>start</code> message, and a send made by the method that another me
 send runs, whose condition ends that send too, the other message's object
 (<a href="classes/message.html#r-class.message.deviation.189">rule</a>). Ruled by the owner on 2026-12-01, and
 for the sends that share one condition on 2026-12-04 (#1255).</p>
-<h2 id="190-exit-in-a-call-traps-internal-routine-while-a-signal-trap-waits"><a class="header" href="#190-exit-in-a-call-traps-internal-routine-while-a-signal-trap-waits">190. EXIT in a CALL trap's internal routine while a SIGNAL trap waits</a></h2>
-<p>When a clause raised a condition that a <code>SIGNAL ON</code> trap takes and one that a
-<code>CALL ON</code> trap answered, the routine of the CALL trap runs before control goes
-to the label of the SIGNAL trap. Where that routine is an internal routine, an
-EXIT in it, in an internal routine it calls, or at a label that a trap of the
-routine moves control to, ends the program as an EXIT does anywhere else;
-where the clause leaves a block with a FINALLY clause, the routine runs in
-that clause and the EXIT raises <code>SYNTAX 98.953</code>, as any EXIT that would leave
-a running FINALLY clause does. ooRexx ignores the EXIT: the routine ends, and
-control goes on to the label of the SIGNAL trap with the condition the clause
-raised, without running the FINALLY clause where there is one. An EXIT in a
-<code>::routine</code> or external routine ends only that routine on both
-(<a href="conditions/traps.html#r-cond.traps.deviation.190">rule</a>). Ruled by the owner on 2026-12-03.</p>
-<h2 id="191-call-trap-handlers-an-interpret-clause-owes-to-a-catch-or-finally-clause"><a class="header" href="#191-call-trap-handlers-an-interpret-clause-owes-to-a-catch-or-finally-clause">191. CALL trap handlers an INTERPRET clause owes to a CATCH or FINALLY clause</a></h2>
-<p>A clause of the text of an INTERPRET that raises a condition a CATCH or
-FINALLY clause takes, and conditions that <code>CALL ON</code> traps took, owes their
-handlers as a clause written directly does: they run where the CATCH or
-FINALLY clause starts, called from the INTERPRET clause. ooRexx drops them,
-for a CATCH clause and for a FINALLY clause alike, though it runs them where a
-<code>SIGNAL ON</code> trap takes the condition
-(<a href="instructions/interpret.html#r-instr.interpret.deviation.191">rule</a>). Ruled by the owner on 2026-12-03.</p>
-<h2 id="192-a-condition-a-call-traps-handler-raises-where-a-catch-would-take-it"><a class="header" href="#192-a-condition-a-call-traps-handler-raises-where-a-catch-would-take-it">192. A condition a CALL trap's handler raises where a CATCH would take it</a></h2>
-<p>An error that a <code>CALL ON</code> handler raises and does not take itself, where a
-block with a CATCH clause encloses the clause that owed the handler, goes past
-a CATCH clause that is starting, through the block's FINALLY clause, to a CATCH
-clause further out that takes it, or to a <code>SIGNAL ON</code> trap in place of the
-clause's own condition. In some such cases ooRexx drops the error: the handler
-ends at it, and the program goes on with the clause's own condition as if the
-handler had returned. Around a clause that raises a condition, with a
-<code>SIGNAL ON SYNTAX</code> trap and a CATCH SYNTAX clause around the clause, ooRexx
-doesn't drop the handler's error. When the clause raises nothing and the
-handler runs as the clause ends, a CATCH clause around the clause takes the
-error, and ooRexx drops it and goes on with the next clause, with a
-<code>SIGNAL ON SYNTAX</code> trap too (<a href="instructions/catch.html#r-instr.catch.deviation.192">rule</a>). The same
-holds for a condition the handler raises with a RAISE with RETURN where a CATCH
-clause for it encloses the clause: correxxt's CATCH clause takes it, and ooRexx
-drops it, also where a <code>CALL ON</code> trap for it is set. Ruled by the owner on
-2026-12-03, and widened to the conditions a RAISE with RETURN raises on
-2026-12-11 (#1359).</p>
+<h2 id="190-withdrawn"><a class="header" href="#190-withdrawn">190. Withdrawn</a></h2>
+<p>r13934 holds the old queue until the original SIGNAL label executes its first clause. The internal handler then exits cleanly with 3. This fixes the earlier 98.953 in this case. See the <a href="conditions/traps.html#r-cond.traps.signal.pending.finally">rule</a>.</p>
+<h2 id="191-withdrawn"><a class="header" href="#191-withdrawn">191. Withdrawn</a></h2>
+<p>The r13934 oracle delivers the pending handler in both INTERPRET examples, at the CATCH and at the FINALLY. See the <a href="instructions/interpret.html#r-instr.interpret.pending.handlers">rule</a>.</p>
+<h2 id="192-withdrawn"><a class="header" href="#192-withdrawn">192. Withdrawn</a></h2>
+<p>All three examples transfer the handler's condition on r13934. The separate RETURN witness in #1359 also reaches the enclosing CATCH. See the <a href="instructions/catch.html#r-instr.catch.handler.error.transfer">rule</a>.</p>
 <h2 id="193-a-hosts-halt-at-a-call-traps-internal-routine-inside-a-catch-halt-block"><a class="header" href="#193-a-hosts-halt-at-a-call-traps-internal-routine-inside-a-catch-halt-block">193. A host's HALT at a CALL trap's internal routine inside a CATCH HALT block</a></h2>
 <p>A request to halt that the host answers at the end of a clause that also
 raised a condition whose <code>CALL ON</code> trap calls an internal routine is raised as
@@ -143747,27 +143831,13 @@ block's clauses raise. ooRexx calls the clear of the host's halt exit, drops
 the routine, and goes on with the block's next clause without running the
 CATCH clause (<a href="conditions/halt.html#r-cond.halt.deviation.193">rule</a>). Ruled by the owner on
 2026-12-03.</p>
-<h2 id="194-a-call-trap-handlers-error-that-a-finally-clauses-waiting-signal-trap-doesnt-take"><a class="header" href="#194-a-call-trap-handlers-error-that-a-finally-clauses-waiting-signal-trap-doesnt-take">194. A CALL trap handler's error that a FINALLY clause's waiting SIGNAL trap doesn't take</a></h2>
-<p>Where a clause raises a condition that a <code>SIGNAL ON</code> trap takes and leaves a
-block with a FINALLY clause, the <code>CALL ON</code> handlers the clause owes run as the
-FINALLY clause starts, with the SIGNAL trap still on. An error one of them
-raises that neither it nor that trap takes is raised in the FINALLY clause,
-and with nothing to take it ends the program. ooRexx drops the error and goes
-on to the trap's label as if the handler had returned
-(<a href="instructions/finally.html#r-instr.finally.deviation.194">rule</a>). Ruled by the owner on 2026-12-04.</p>
-<h2 id="195-a-syntax-condition-answered-again-at-exit-after-a-call-trap-was-left-delayed"><a class="header" href="#195-a-syntax-condition-answered-again-at-exit-after-a-call-trap-was-left-delayed">195. A SYNTAX condition answered again at EXIT after a CALL trap was left delayed</a></h2>
-<p>Where a <code>SIGNAL ON SYNTAX</code> trap leaves an internal <code>CALL ON</code> handler without
-PROCEDURE, the CALL trap stays <code>DELAY</code>. When the program goes back and the
-same clause raises the trap's condition and a SYNTAX condition again, the
-SYNTAX condition is answered once. ooRexx answers it a second time at the
-program's next EXIT, with the <code>SIGL</code> and code of the first answer
-(<a href="conditions/traps.html#r-cond.traps.deviation.195">rule</a>). Ruled by the owner on 2026-12-04.</p>
+<h2 id="194-withdrawn"><a class="header" href="#194-withdrawn">194. Withdrawn</a></h2>
+<p>After FINALLY and the first NOVALUE label clause, both interpreters deliver the queued handler and end with its untrapped 41.1. See the <a href="instructions/finally.html#r-instr.finally.handler.after.novalue">rule</a>.</p>
+<h2 id="195-withdrawn"><a class="header" href="#195-withdrawn">195. Withdrawn</a></h2>
+<p>On r13934 the documented EXIT example takes SYNTAX once. The historical delayed-handler example ends earlier with 41.1. See the <a href="conditions/traps.html#r-cond.traps.syntax.once">rule</a>.</p>
 <h2 id="196-a-missing-signal-trap-label-in-a-block-whose-catch-clause-takes-syntax-161"><a class="header" href="#196-a-missing-signal-trap-label-in-a-block-whose-catch-clause-takes-syntax-161">196. A missing SIGNAL trap label in a block whose CATCH clause takes SYNTAX 16.1</a></h2>
 <p>A condition that meets a <code>SIGNAL ON ... NAME</code> trap whose label is missing
-raises <code>SYNTAX 16.1</code> wherever the clause is. ooRexx drops that error where a
-block around the clause has a CATCH clause that would take <code>SYNTAX 16.1</code>, and
-goes on with the next clause; where no CATCH clause around the clause would take
-it, ooRexx raises the error as correxxt does
+raises <code>SYNTAX 16.1</code> wherever the clause is. On r13934 the enclosing CATCH takes the error: the witness prints <code>caught</code>, <code>fin</code>, and <code>after</code> and exits 0. Correxxt raises the missing-label error outside that CATCH
 (<a href="instructions/catch.html#r-instr.catch.deviation.196">rule</a>). Ruled by the owner on 2026-12-04.</p>
 <h2 id="197-the-call-trap-handlers-after-an-exit-typed-at-a-catch-clauses-pause"><a class="header" href="#197-the-call-trap-handlers-after-an-exit-typed-at-a-catch-clauses-pause">197. The CALL trap handlers after an EXIT typed at a CATCH clause's pause</a></h2>
 <p>An EXIT typed at the interactive pause after a CATCH clause, where the clause
@@ -143795,18 +143865,8 @@ condition that a <code>CALL ON</code> trap takes in that activation, and runs it
 then, with that clause's line in <code>SIGL</code>; the condition is lost when the
 activation ends first. Where the text ends with an EXIT, both drop it
 (<a href="instructions/interpret.html#r-instr.interpret.deviation.199">rule</a>). Ruled by the owner on 2026-12-04.</p>
-<h2 id="200-a-finally-clause-that-a-call-trap-handlers-exit-leaves"><a class="header" href="#200-a-finally-clause-that-a-call-trap-handlers-exit-leaves">200. A FINALLY clause that a CALL trap handler's EXIT leaves</a></h2>
-<p>An EXIT in a <code>CALL ON</code> handler that a clause of a block with a FINALLY clause
-owes leaves the block, so the FINALLY clause runs, after the handlers still to
-be called for the clause where the program, <code>::ROUTINE</code> or method calls them,
-and the EXIT completes at its END; an error one of them raises that the
-activation does not take goes on to the caller, or ends the program in the main
-program, after the FINALLY clause has run. In an internal routine, or where the
-block is in the text of an INTERPRET, the rest are not called. Where handlers
-are still owed, ooRexx calls them from the FINALLY clause as it starts, in an
-internal routine and in such a text too, so an EXIT in one raises error 98.953
-and an error one raises ends the clause before its first instruction
-(<a href="instructions/finally.html#r-instr.finally.deviation.200">rule</a>). Ruled by the owner on 2026-12-04.</p>
+<h2 id="200-withdrawn"><a class="header" href="#200-withdrawn">200. Withdrawn</a></h2>
+<p>On handler EXIT both interpreters discard the remaining old queue in every activation and run the FINALLY they owe. The ERROR handler supplies exit 6 in the stacked-handler example. See the <a href="instructions/finally.html#r-instr.finally.handler.exit.queue">rule</a>.</p>
 <h2 id="201-where-a-condition-a-call-traps-handler-raises-is-taken"><a class="header" href="#201-where-a-condition-a-call-traps-handler-raises-is-taken">201. Where a condition a CALL trap's handler raises is taken</a></h2>
 <p>A SYNTAX that a RAISE with EXIT raises in a <code>CALL ON</code> handler, or in a routine
 it calls, and that no trap of the handler's own takes (one it inherits counts),
@@ -143846,16 +143906,8 @@ at the socket's number again. ooRexx leaves the call waiting after the close
 (<a href="rxsock/sockets.html#r-rxsock.sockets.deviation.204">rule</a>). Ruled by the owner on 2026-12-04 for
 a close from another activity of the same instance, and widened to a close from
 another interpreter instance on 2026-12-08 (#1448).</p>
-<h2 id="205-no-notice-for-a-typed-lines-halt-inside-a-block-that-catches-syntax-or-any"><a class="header" href="#205-no-notice-for-a-typed-lines-halt-inside-a-block-that-catches-syntax-or-any">205. No notice for a typed line's HALT inside a block that catches SYNTAX or ANY</a></h2>
-<p>The SYNTAX error that an untrapped HALT or NOMETHOD raised by a line typed
-at an interactive trace pause becomes is reported at the pause, and the pause
-goes on, also where the program, routine or method itself is stopped in a
-block with a CATCH clause for SYNTAX or ANY, whose CATCH clause does not run.
-This does not cover INTERPRET text or an internal routine that is stopped:
-the error ends that code on both engines. ooRexx shows no notice
-for the line there; the CATCH clause does not run and the pause goes on there
-too (<a href="environment/debugging.html#r-env.debugging.deviation.205">rule</a>). Ruled by the owner on
-2026-12-05.</p>
+<h2 id="205-withdrawn"><a class="header" href="#205-withdrawn">205. Withdrawn</a></h2>
+<p>The r13934 oracle reports error 4.1 at the prompt and reads the next line with a CATCH around the paused clause. The FINALLY-only block is covered by Deviation 151. See the <a href="environment/debugging.html#r-env.debugging.input.raise.catch">rule</a>.</p>
 <h2 id="206-a-library-method-that-uses-its-objects-state-run-in-another-scope"><a class="header" href="#206-a-library-method-that-uses-its-objects-state-run-in-another-scope">206. A library method that uses its object's state, run in another scope</a></h2>
 <p>An instance method of a class that the interpreter's library writes in Rexx
 (<code>File</code>, <code>Stream</code>, <code>RexxQueue</code>, <code>TimeSpan</code>, <code>DateTime</code> and the others), and that
@@ -143879,17 +143931,8 @@ on 2026-12-08 for <code>TimeSpan</code> and <code>DateTime</code> (#1401, #1432 
 every Rexx-written library method that uses its object's state on 2026-12-09
 (#1436), and narrowed on 2026-12-10 (#1436) so a method borrowed onto an
 instance of its class or a subclass runs in the class's scope.</p>
-<h2 id="207-trace-and-address-after-interpret-text-that-a-condition-ends"><a class="header" href="#207-trace-and-address-after-interpret-text-that-a-condition-ends">207. TRACE and ADDRESS after INTERPRET text that a condition ends</a></h2>
-<p>A TRACE or ADDRESS setting that the text of an INTERPRET makes stays in force
-when a condition or an EXIT ends the text: in a CATCH or FINALLY clause that
-the end of the text runs, at the label of a <code>SIGNAL ON</code> trap and after them.
-ooRexx puts back the settings from before the INTERPRET in the CATCH and
-FINALLY clauses that the end of the text runs, and in the code after a CATCH
-clause. Where a <code>SIGNAL ON</code> trap takes the condition, it keeps the text's
-settings at the trap and in the FINALLY clauses on the way to it, unless the
-condition is a <code>SYNTAX</code> that a RAISE instruction raised
-(<a href="instructions/interpret.html#r-instr.interpret.deviation.207">rule</a>). Ruled by the owner on 2026-12-08
-(#1389).</p>
+<h2 id="207-withdrawn"><a class="header" href="#207-withdrawn">207. Withdrawn</a></h2>
+<p>The recorded r13934 examples preserve TRACE and ADDRESS when control leaves interpreted text. See the <a href="instructions/interpret.html#r-instr.interpret.settings.transfer">rule</a>.</p>
 <h2 id="208-commandhandlerregister-deregister-and-a-handlers-"><a class="header" href="#208-commandhandlerregister-deregister-and-a-handlers-">208. CommandHandler~register, deregister and a handler's <code>==</code></a></h2>
 <p><code>CommandHandler~register</code> and <code>deregister</code> tell a <code>.nil</code> handler apart by its
 identity and send the handler no <code>==</code>. ooRexx sends the handler <code>==</code> with <code>.nil</code>
@@ -143898,6 +143941,16 @@ first, so an override sees the comparison: <code>register</code> refuses a handl
 off and then raises <code>SYNTAX 98.956</code>
 (<a href="classes/commandhandler.html#r-class.commandhandler.deviation.208">rule</a>). Ruled by the owner on
 2026-12-09 (#1457), and for <code>deregister</code> on 2026-12-11 (#1510).</p>
+<h2 id="209-signal-timing-and-sigl-when-a-separate-call-handler-raises-a-condition"><a class="header" href="#209-signal-timing-and-sigl-when-a-separate-call-handler-raises-a-condition">209. SIGNAL timing and SIGL when a separate CALL handler raises a condition</a></h2>
+<p>When the handler raises HALT or USER, correxxt takes the enclosing SIGNAL
+trap before the next instruction, just as it does for a plain routine call.
+For a handler first queued inside FINALLY, ooRexx r13929 and r13934 run one
+more FINALLY instruction first and report its line in SIGL
+(<a href="instructions/finally.html#r-instr.finally.deviation.209">rule</a>). Ruled by the owner on 2026-12-11.</p>
+<p>When an already-queued handler runs after the first executable clause at a
+SIGNAL label and raises HALT, correxxt reports the completed clause in SIGL.
+On r13934 SIGL names the next clause. The control gives 11 on correxxt and
+12 on r13934 both with and without an intervening FINALLY.</p>
 <h2 id="213-an-array-read-from-a-variablereference"><a class="header" href="#213-an-array-read-from-a-variablereference">213. An array read from a VariableReference</a></h2>
 <p>Where an array is read from a <code>VariableReference</code>, it is read from the value of
 the variable: <code>DO OVER</code> a reference iterates the items of the array the variable

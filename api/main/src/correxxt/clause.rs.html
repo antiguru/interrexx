@@ -185,7 +185,7 @@
 <a href=#185 id=185 data-nosnippet>185</a>
 <a href=#186 id=186 data-nosnippet>186</a><span class="kw">impl </span>HandlerExit {
 <a href=#187 id=187 data-nosnippet>187</a>    <span class="doccomment">/// The value the handler exited with.
-<a href=#188 id=188 data-nosnippet>188</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>value(<span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;ObjRef&gt; {
+<a href=#188 id=188 data-nosnippet>188</a>    </span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>value(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="prelude-ty">Option</span>&lt;ObjRef&gt; {
 <a href=#189 id=189 data-nosnippet>189</a>        <span class="self">self</span>.<span class="number">0
 <a href=#190 id=190 data-nosnippet>190</a>    </span>}
 <a href=#191 id=191 data-nosnippet>191</a>
@@ -253,7 +253,7 @@
 <a href=#253 id=253 data-nosnippet>253</a>        </span><span class="macro">debug_assert!</span>(
 <a href=#254 id=254 data-nosnippet>254</a>            <span class="self">self</span>.activity.clause_state.current_clause_line == line
 <a href=#255 id=255 data-nosnippet>255</a>                || !<span class="self">self</span>.activity.pending_traps.iter().any(|pending| {
-<a href=#256 id=256 data-nosnippet>256</a>                    !pending.queued_during_delivery
+<a href=#256 id=256 data-nosnippet>256</a>                    pending.boundary == <span class="kw">crate</span>::TrapBoundary::Current
 <a href=#257 id=257 data-nosnippet>257</a>                        &amp;&amp; pending.activation == <span class="self">self</span>.activation().id
 <a href=#258 id=258 data-nosnippet>258</a>                        &amp;&amp; pending.fragment_depth == <span class="self">self</span>.activity.fragment_depth
 <a href=#259 id=259 data-nosnippet>259</a>                }),

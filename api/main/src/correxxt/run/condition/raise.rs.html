@@ -651,7 +651,7 @@
 <a href=#651 id=651 data-nosnippet>651</a>                    <span class="comment">// Set by `deliver_pending_traps` if this turns out to have
 <a href=#652 id=652 data-nosnippet>652</a>                    // been queued while a handler was running, which is not
 <a href=#653 id=653 data-nosnippet>653</a>                    // knowable here: this is the raise, not the delivery.
-<a href=#654 id=654 data-nosnippet>654</a>                    </span>queued_during_delivery: <span class="bool-val">false</span>,
+<a href=#654 id=654 data-nosnippet>654</a>                    </span>boundary: <span class="kw">crate</span>::TrapBoundary::Current,
 <a href=#655 id=655 data-nosnippet>655</a>                    request: <span class="bool-val">false</span>,
 <a href=#656 id=656 data-nosnippet>656</a>                    polled: <span class="bool-val">false</span>,
 <a href=#657 id=657 data-nosnippet>657</a>                    <span class="comment">// Which `INTERPRET` fragment's queue this joins. The
@@ -1109,7 +1109,7 @@
 <a href=#1109 id=1109 data-nosnippet>1109</a>                    description: raised.description.clone(),
 <a href=#1110 id=1110 data-nosnippet>1110</a>                    object,
 <a href=#1111 id=1111 data-nosnippet>1111</a>                    activation: caller,
-<a href=#1112 id=1112 data-nosnippet>1112</a>                    queued_during_delivery: <span class="bool-val">false</span>,
+<a href=#1112 id=1112 data-nosnippet>1112</a>                    boundary: <span class="kw">crate</span>::TrapBoundary::Current,
 <a href=#1113 id=1113 data-nosnippet>1113</a>                    request: <span class="bool-val">false</span>,
 <a href=#1114 id=1114 data-nosnippet>1114</a>                    polled: <span class="bool-val">false</span>,
 <a href=#1115 id=1115 data-nosnippet>1115</a>                    fragment_depth: <span class="self">self</span>.sender_fragment_depth(<span class="kw-2">&amp;</span>sender),

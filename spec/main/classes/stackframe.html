@@ -365,7 +365,7 @@ package (<a href="package.html#r-class.package.name">the name rule of <code>Pack
 is the name by which the routine was called: for a <code>::ROUTINE</code> in upper case,
 for a routine that <code>Routine~new</code> made the name it was given. For <code>METHOD</code> it
 is the name of the method in upper case, which is the message name, and for
-<code>INTERNALCALL</code> the label in upper case. For <code>INTERPRET</code> it is the null string.
+<code>INTERNALCALL</code> the label in upper case. When a RAISE unwinds interpreted text, the immediately enclosing internal-call frame in the condition's STACKFRAMES has the null string for its name. Outer internal-call frames retain their labels. For <code>INTERPRET</code> the name is the null string.
 A frame of type <code>COMPILE</code> has the name of the text that was being translated;
 for the text of an INTERPRET that is the name of the package.</p>
 <pre><code class="language-rexx">call outer
